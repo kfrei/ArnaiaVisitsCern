@@ -1,7 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import { Compass, Mountain, Bus, Sparkles, Layers } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  APIProvider,
+  AdvancedMarker,
+  InfoWindow,
+  Map as GoogleMap,
+  useMap,
+  useMapsLibrary,
+} from '@vis.gl/react-google-maps';
+import { Compass, Mountain, Bus, Sparkles, Layers, ExternalLink } from 'lucide-react';
 import { DAY_COLORS, MAP_STOPS, type MapStop } from '../data/tripData';
+
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
 const DAY_FILTERS = [
   { day: 0, label: 'Όλες οι ημέρες' },
@@ -12,184 +21,95 @@ const DAY_FILTERS = [
   { day: 5, label: 'Ημ. 5 · Επιστροφή' },
 ];
 
-function createPinIcon(stop: MapStop, isSelected: boolean) {
-  const bg = DAY_COLORS[stop.day];
-  const size = stop.highlight ? 36 : isSelected ? 34 : 28;
-  const ring = stop.highlight
-    ? 'box-shadow: 0 0 0 4px rgba(225,29,72,0.32), 0 6px 14px rgba(0,0,0,0.35);'
-    : 'box-shadow: 0 4px 10px rgba(0,0,0,0.3);';
-
-  return L.divIcon({
-    className: '',
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2 - 4],
-    html: `<div style="
-      width:${size}px;
-      height:${size}px;
-      border-radius:9999px;
-      background:${bg};
-      color:#fff;
-      font-weight:800;
-      font-size:${stop.label.length > 2 ? '10px' : '11px'};
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      border:2.5px solid #ffffff;
-      ${ring}
-      transition:transform 0.15s ease;
-    ">${stop.label}</div>`,
-  });
+interface RouteOverlayProps {
+  visibleStops: MapStop[];
+  activeDay: number;
+  focusStop: MapStop | null;
 }
 
-function buildPopupHtml(stop: MapStop) {
-  const color = DAY_COLORS[stop.day];
-  return `
-    <div style="font-family: Inter, system-ui, sans-serif;">
-      <div style="position:relative; height:128px; overflow:hidden; background:#0b2545;">
-        <img src="${stop.image}" alt="${stop.title}" style="width:100%; height:100%; object-fit:cover;" />
-        <span style="position:absolute; top:8px; left:8px; background:${color}; color:#fff; font-size:11px; font-weight:700; padding:3px 9px; border-radius:9999px; box-shadow:0 2px 6px rgba(0,0,0,0.25);">
-          ${stop.dayLabel}
-        </span>
-        <span style="position:absolute; bottom:8px; right:8px; background:rgba(7,27,54,0.82); color:#fff; font-size:11px; font-weight:600; padding:2px 8px; border-radius:9999px;">
-          ⛰️ ${stop.altitude}
-        </span>
-      </div>
-      <div style="padding:12px 14px 14px;">
-        <h3 style="margin:0; font-size:14px; font-weight:800; color:#0f172a; line-height:1.25;">
-          ${stop.title}
-        </h3>
-        <p style="margin:6px 0 0; font-size:11.5px; font-weight:600; color:#0369a1;">
-          🚌 ${stop.routeInfo}
-        </p>
-        <p style="margin:6px 0 0; font-size:12px; color:#475569; line-height:1.45;">
-          ${stop.description}
-        </p>
-      </div>
-    </div>
-  `;
+function RouteOverlay({ visibleStops, activeDay, focusStop }: RouteOverlayProps) {
+  const map = useMap();
+  const mapsLib = useMapsLibrary('maps');
+  const coreLib = useMapsLibrary('core');
+
+  // Render full dashed route + highlighted day segment
+  useEffect(() => {
+    if (!map || !mapsLib) return;
+
+    const fullPath = MAP_STOPS.map((s) => ({ lat: s.lat, lng: s.lng }));
+    const dashedSymbol: google.maps.Symbol = {
+      path: 'M 0,-1 0,1',
+      strokeOpacity: activeDay === 0 ? 0.65 : 0.25,
+      scale: 3,
+    };
+
+    const fullLine = new mapsLib.Polyline({
+      path: fullPath,
+      strokeColor: '#0b2545',
+      strokeOpacity: 0,
+      icons: [{ icon: dashedSymbol, offset: '0', repeat: '14px' }],
+      map,
+    });
+
+    let activeLine: google.maps.Polyline | null = null;
+    if (activeDay !== 0 && visibleStops.length > 1) {
+      activeLine = new mapsLib.Polyline({
+        path: visibleStops.map((s) => ({ lat: s.lat, lng: s.lng })),
+        strokeColor: DAY_COLORS[activeDay],
+        strokeOpacity: 0.92,
+        strokeWeight: 4,
+        map,
+      });
+    }
+
+    return () => {
+      fullLine.setMap(null);
+      activeLine?.setMap(null);
+    };
+  }, [map, mapsLib, visibleStops, activeDay]);
+
+  // Fit bounds when day filter changes
+  useEffect(() => {
+    if (!map || !coreLib || visibleStops.length === 0) return;
+
+    const bounds = new coreLib.LatLngBounds();
+    visibleStops.forEach((s) => bounds.extend({ lat: s.lat, lng: s.lng }));
+    map.fitBounds(bounds, 56);
+  }, [map, coreLib, activeDay, visibleStops]);
+
+  // Smooth pan when user selects a stop from the strip below
+  useEffect(() => {
+    if (!map || !focusStop) return;
+    map.panTo({ lat: focusStop.lat, lng: focusStop.lng });
+    const currentZoom = map.getZoom() ?? 8;
+    if (currentZoom < 11) {
+      map.setZoom(11);
+    }
+  }, [map, focusStop]);
+
+  return null;
 }
 
 export function RouteMap() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const tileLayerRef = useRef<L.TileLayer | null>(null);
-  const layerGroupRef = useRef<L.LayerGroup | null>(null);
-  const markersRef = useRef<Map<number, L.Marker>>(new Map());
-
   const [activeDay, setActiveDay] = useState<number>(0);
-  const [selectedStopId, setSelectedStopId] = useState<number>(10); // Default highlight CERN
-  const [mapStyle, setMapStyle] = useState<'osm' | 'satellite'>('osm');
+  const [selectedStop, setSelectedStop] = useState<MapStop | null>(null);
+  const [focusStop, setFocusStop] = useState<MapStop | null>(null);
+  const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
 
-  const visibleStops =
-    activeDay === 0 ? MAP_STOPS : MAP_STOPS.filter((s) => s.day === activeDay);
+  const visibleStops = useMemo(
+    () => (activeDay === 0 ? MAP_STOPS : MAP_STOPS.filter((s) => s.day === activeDay)),
+    [activeDay],
+  );
 
-  // Initialize Leaflet map once
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
-    const map = L.map(containerRef.current, {
-      center: [45.92, 7.25],
-      zoom: 8,
-      scrollWheelZoom: false,
-    });
-
-    layerGroupRef.current = L.layerGroup().addTo(map);
-    mapRef.current = map;
-
-    return () => {
-      map.remove();
-      mapRef.current = null;
-      tileLayerRef.current = null;
-      layerGroupRef.current = null;
-    };
-  }, []);
-
-  // Switch tile layer (OSM standard vs Esri Satellite — both free, no API key required)
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
-    }
-
-    const tileLayer =
-      mapStyle === 'satellite'
-        ? L.tileLayer(
-            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-            {
-              attribution: '&copy; Esri, Maxar, Earthstar Geographics',
-              maxZoom: 18,
-            },
-          )
-        : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors',
-            maxZoom: 19,
-          });
-
-    tileLayer.addTo(map);
-    tileLayerRef.current = tileLayer;
-  }, [mapStyle]);
-
-  // Re-render markers & polyline when filter changes
-  useEffect(() => {
-    const map = mapRef.current;
-    const group = layerGroupRef.current;
-    if (!map || !group) return;
-
-    group.clearLayers();
-    markersRef.current.clear();
-
-    // Full route subtle dashed line
-    const fullCoords: [number, number][] = MAP_STOPS.map((s) => [s.lat, s.lng]);
-    L.polyline(fullCoords, {
-      color: '#0b2545',
-      weight: 3,
-      opacity: activeDay === 0 ? 0.55 : 0.2,
-      dashArray: '6 8',
-    }).addTo(group);
-
-    // Highlighted segment when a day is filtered
-    if (activeDay !== 0 && visibleStops.length > 1) {
-      L.polyline(
-        visibleStops.map((s) => [s.lat, s.lng] as [number, number]),
-        {
-          color: DAY_COLORS[activeDay],
-          weight: 4,
-          opacity: 0.9,
-        },
-      ).addTo(group);
-    }
-
-    visibleStops.forEach((stop) => {
-      const marker = L.marker([stop.lat, stop.lng], {
-        icon: createPinIcon(stop, stop.id === selectedStopId),
-        zIndexOffset: stop.highlight ? 500 : stop.id * 10,
-      })
-        .bindPopup(buildPopupHtml(stop), { maxWidth: 280 })
-        .addTo(group);
-
-      marker.on('click', () => setSelectedStopId(stop.id));
-      markersRef.current.set(stop.id, marker);
-    });
-
-    const bounds = L.latLngBounds(visibleStops.map((s) => [s.lat, s.lng] as [number, number]));
-    map.fitBounds(bounds, { padding: [44, 44], maxZoom: 12 });
-  }, [activeDay]);
+  const handleDayChange = (day: number) => {
+    setActiveDay(day);
+    setSelectedStop(null);
+    setFocusStop(null);
+  };
 
   const handleSelectStop = (stop: MapStop) => {
-    setSelectedStopId(stop.id);
-    const map = mapRef.current;
-    const marker = markersRef.current.get(stop.id);
-    if (map) {
-      map.flyTo([stop.lat, stop.lng], Math.max(map.getZoom(), 11), {
-        duration: 0.75,
-      });
-    }
-    if (marker) {
-      marker.openPopup();
-    }
+    setSelectedStop(stop);
+    setFocusStop(stop);
   };
 
   return (
@@ -197,7 +117,7 @@ export function RouteMap() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
-            <Compass className="h-3.5 w-3.5" /> Διαδραστικός Χάρτης Διαδρομής
+            <Compass className="h-3.5 w-3.5" /> Διαδραστικός Χάρτης Διαδρομής (Google Maps)
           </span>
           <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#0b2545] sm:text-3xl">
             Μιλάνο ➔ Άλπεις ➔ CERN ➔ Μπέργκαμο
@@ -215,9 +135,9 @@ export function RouteMap() {
         <div className="inline-flex shrink-0 self-start rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:self-end">
           <button
             type="button"
-            onClick={() => setMapStyle('osm')}
+            onClick={() => setMapType('roadmap')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-              mapStyle === 'osm'
+              mapType === 'roadmap'
                 ? 'bg-[#0b2545] text-white'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
@@ -226,9 +146,9 @@ export function RouteMap() {
           </button>
           <button
             type="button"
-            onClick={() => setMapStyle('satellite')}
+            onClick={() => setMapType('hybrid')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-              mapStyle === 'satellite'
+              mapType === 'hybrid'
                 ? 'bg-[#0b2545] text-white'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
@@ -246,7 +166,7 @@ export function RouteMap() {
             <button
               key={f.day}
               type="button"
-              onClick={() => setActiveDay(f.day)}
+              onClick={() => handleDayChange(f.day)}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                 isActive
                   ? 'border-[#0b2545] bg-[#0b2545] text-white shadow-sm'
@@ -267,11 +187,108 @@ export function RouteMap() {
 
       {/* Map Container */}
       <div className="mt-3 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
-        <div
-          ref={containerRef}
-          aria-label="Διαδραστικός χάρτης της εκδρομής στο CERN"
-          className="h-[380px] w-full sm:h-[480px]"
-        />
+        <div className="h-[380px] w-full sm:h-[480px]">
+          {GOOGLE_MAPS_API_KEY ? (
+            <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language="el" region="GR">
+              <GoogleMap
+                mapId="DEMO_MAP_ID"
+                internalUsageAttributionIds={['gmp_git_agentskills_v1']}
+                defaultCenter={{ lat: 45.92, lng: 7.25 }}
+                defaultZoom={8}
+                mapTypeId={mapType}
+                gestureHandling="cooperative"
+                disableDefaultUI={false}
+                streetViewControl={true}
+                fullscreenControl={true}
+                mapTypeControl={false}
+                className="h-full w-full"
+                onClick={() => setSelectedStop(null)}
+              >
+                <RouteOverlay
+                  visibleStops={visibleStops}
+                  activeDay={activeDay}
+                  focusStop={focusStop}
+                />
+
+                {visibleStops.map((stop) => {
+                  const isSelected = selectedStop?.id === stop.id;
+                  const size = stop.highlight ? 36 : isSelected ? 34 : 30;
+                  return (
+                    <AdvancedMarker
+                      key={stop.id}
+                      position={{ lat: stop.lat, lng: stop.lng }}
+                      title={stop.title}
+                      zIndex={stop.highlight ? 500 : isSelected ? 400 : stop.id * 10}
+                      onClick={() => setSelectedStop(stop)}
+                    >
+                      <div
+                        style={{
+                          width: size,
+                          height: size,
+                          backgroundColor: DAY_COLORS[stop.day],
+                        }}
+                        className={`flex cursor-pointer items-center justify-center rounded-full border-2 border-white font-extrabold text-white shadow-md transition-transform hover:scale-110 ${
+                          stop.label.length > 2 ? 'text-[10px]' : 'text-[11px]'
+                        } ${stop.highlight ? 'ring-4 ring-rose-500/35' : ''}`}
+                      >
+                        {stop.label}
+                      </div>
+                    </AdvancedMarker>
+                  );
+                })}
+
+                {selectedStop && (
+                  <InfoWindow
+                    position={{ lat: selectedStop.lat, lng: selectedStop.lng }}
+                    pixelOffset={[0, -24]}
+                    onCloseClick={() => setSelectedStop(null)}
+                  >
+                    <div className="w-[248px] font-sans">
+                      <div className="relative h-28 w-full overflow-hidden rounded-xl bg-[#0b2545]">
+                        <img
+                          src={selectedStop.image}
+                          alt={selectedStop.title}
+                          className="h-full w-full object-cover"
+                        />
+                        <span
+                          style={{ backgroundColor: DAY_COLORS[selectedStop.day] }}
+                          className="absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm"
+                        >
+                          {selectedStop.dayLabel}
+                        </span>
+                        <span className="absolute bottom-2 right-2 rounded-full bg-[#071b36]/85 px-2 py-0.5 text-[11px] font-semibold text-white">
+                          ⛰️ {selectedStop.altitude}
+                        </span>
+                      </div>
+                      <h3 className="mt-2.5 text-sm font-extrabold leading-snug text-slate-900">
+                        {selectedStop.title}
+                      </h3>
+                      <p className="mt-1 text-[11.5px] font-semibold text-sky-700">
+                        🚌 {selectedStop.routeInfo}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                        {selectedStop.description}
+                      </p>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${selectedStop.lat},${selectedStop.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:underline"
+                      >
+                        Άνοιγμα στο Google Maps <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </InfoWindow>
+                )}
+              </GoogleMap>
+            </APIProvider>
+          ) : (
+            <div className="flex h-full items-center justify-center bg-slate-100 p-6 text-center text-sm text-slate-600">
+              Ορίστε το <code className="mx-1 font-mono font-bold">VITE_GOOGLE_MAPS_API_KEY</code>{' '}
+              στο <code className="mx-1 font-mono">.env.local</code> για να εμφανιστεί ο χάρτης.
+            </div>
+          )}
+        </div>
 
         {/* Horizontal scrollable stop cards below map for effortless mobile navigation */}
         <div className="border-t border-slate-200 bg-slate-50/90 p-3 sm:p-4">
@@ -280,7 +297,7 @@ export function RouteMap() {
           </p>
           <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
             {visibleStops.map((stop) => {
-              const isSelected = stop.id === selectedStopId;
+              const isSelected = selectedStop?.id === stop.id;
               return (
                 <button
                   key={stop.id}
