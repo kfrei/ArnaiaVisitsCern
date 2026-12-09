@@ -292,8 +292,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     videoTitle: 'Πεζοπορία στο φαράγγι Gorges du Fier',
     photos: [
       { src: '/images/places/gorges-du-fier.jpg', caption: 'Η κρεμαστή εξέδρα 25 μ. πάνω από το νερό' },
-      { src: '/images/places/gorges-2.jpg', caption: 'Τα στενά τοιχώματα του φαραγγιού' },
-      { src: '/images/places/gorges-3.jpg', caption: 'Καταρράκτες και σμιλεμένοι βράχοι' },
+      { src: '/images/places/gorges-2.jpg?v=2', caption: 'Τα στενά κάθετα τοιχώματα του φαραγγιού' },
+      { src: '/images/places/gorges-3.jpg?v=2', caption: 'Η «Θάλασσα των Βράχων» & τα σμιλεμένα περάσματα' },
     ],
   },
   {
