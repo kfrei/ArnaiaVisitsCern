@@ -5,21 +5,23 @@ export function Hero() {
   return (
     <section id="top" className="relative bg-slate-50">
       {/* Full-bleed Blended Alps + CERN Hero */}
-      <div className="relative min-h-[430px] overflow-hidden bg-[#062133] pb-24 pt-12 text-white sm:min-h-[520px] sm:pb-28 sm:pt-20">
+      <div className="relative flex min-h-[560px] items-center overflow-hidden bg-[#062133] pb-28 pt-12 text-white sm:min-h-[650px] sm:pb-32 sm:pt-16 lg:min-h-[720px]">
         <div className="absolute inset-0">
           <img
             src="/images/hero-alps-cern.jpg"
             alt="Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN"
             fetchPriority="high"
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-[66%_55%] sm:object-[55%_60%]"
           />
-          {/* Subtle left-to-right & bottom gradient so text is crisp while Alps + CERN Globe shine */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#062133]/85 via-[#062133]/45 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#062133]/90 via-transparent to-[#062133]/35" />
+          {/* Mobile: balanced vertical scrim for crisp legibility on narrow screens */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#062133]/80 via-[#062133]/50 to-[#062133]/85 sm:hidden" />
+          {/* Desktop: keep dark gradient concentrated on the left so right side (CERN Globe & Alps) shines brightly */}
+          <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#062133]/92 via-[#062133]/45 via-48% to-transparent" />
+          <div className="hidden sm:block absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#062133]/75 to-transparent" />
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-xl">
+        <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="max-w-lg lg:max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-[#062133]/65 px-3.5 py-1 text-xs font-bold text-cyan-200 backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-cyan-300" />
               3 – 7 Απριλίου 2027
