@@ -49,6 +49,7 @@ function distKm(a: LatLng, b: LatLng) {
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ll = (s: LatLng): LatLng => ({ lat: s.lat, lng: s.lng });
 const easeInOut = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 /** Straight road legs; curved great-arc-like legs for flights. */
@@ -282,7 +283,7 @@ function RouteExperience() {
   const overviewBounds = useCallback(() => {
     if (!map || !coreLib) return;
     const bounds = new coreLib.LatLngBounds();
-    MAP_STOPS.forEach((s) => bounds.extend(s));
+    MAP_STOPS.forEach((s) => bounds.extend(ll(s)));
     map.fitBounds(bounds, { top: 70, bottom: 40, left: 40, right: 40 });
   }, [map, coreLib]);
 
@@ -411,7 +412,7 @@ function RouteExperience() {
       setTouring(true);
       setIdxBoth(0);
       setPlayingBoth(true);
-      flyTo(MAP_STOPS[0], stopZoom(MAP_STOPS[0]), 1800, () => {
+      flyTo(ll(MAP_STOPS[0]), stopZoom(MAP_STOPS[0]), 1800, () => {
         if (!playingRef.current) return;
         phaseRef.current = { kind: 'dwell', until: performance.now() + 1200 };
         startLoop();
@@ -454,7 +455,7 @@ function RouteExperience() {
     stopAll();
     setPlayingBoth(false);
     setIdxBoth(i);
-    flyTo(MAP_STOPS[i], 12, 1700);
+    flyTo(ll(MAP_STOPS[i]), 12, 1700);
   };
 
   const overview = () => {
@@ -610,7 +611,7 @@ function RouteExperience() {
             return (
               <AdvancedMarker
                 key={s.id}
-                position={s}
+                position={ll(s)}
                 title={s.title}
                 anchorPoint={AdvancedMarkerAnchorPoint.CENTER}
                 zIndex={active ? 900 : s.highlight ? 500 : 100 + i}
