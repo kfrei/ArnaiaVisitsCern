@@ -1,4 +1,4 @@
-import { Calendar, Users, Atom, BedDouble, Camera, Compass } from 'lucide-react';
+import { Calendar, Users, Atom, MapPin, Camera, Compass } from 'lucide-react';
 
 export function Hero() {
 
@@ -87,14 +87,16 @@ export function Hero() {
 
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
-              <BedDouble className="h-5 w-5" />
+              <MapPin className="h-5 w-5" />
             </span>
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Διανυκτερεύσεις
+                Πόλεις
               </p>
-              <p className="text-sm font-extrabold text-[#062133]">Chamonix · 2× Annecy · Μιλάνο</p>
-              <p className="text-[11px] text-slate-500">Με πρωινό · icore.travel</p>
+              <p className="text-sm font-extrabold text-[#062133]">
+                Chamonix ➔ Annecy ➔ Γενεύη ➔ Μιλάνο
+              </p>
+              <p className="text-[11px] text-slate-500">Γαλλία · Ελβετία · Ιταλία</p>
             </div>
           </div>
 
