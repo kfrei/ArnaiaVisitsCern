@@ -36,7 +36,7 @@ export function Hero() {
               Εκπαιδευτική Αποστολή Γυμνασίου Αρναίας
             </p>
 
-            <p className="mt-4 rounded-2xl border border-white/15 bg-[#062133]/65 p-4 text-xs leading-relaxed text-slate-100 backdrop-blur-md sm:text-sm">
+            <p className="mt-4 text-xs leading-relaxed text-slate-100 drop-shadow-sm sm:text-sm">
               Στο <strong>CERN</strong> — το μεγαλύτερο κέντρο σωματιδιακής φυσικής στον κόσμο —
               επιστήμονες από όλη τη Γη αναζητούν πώς δημιουργήθηκε το Σύμπαν. Μέσα από τον υπόγειο{' '}
               <strong>Μεγάλο Επιταχυντή Αδρονίων (LHC)</strong> μήκους 27 χλμ., όπου ανακαλύφθηκε
