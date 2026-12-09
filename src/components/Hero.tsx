@@ -1,22 +1,6 @@
-import { useEffect, useState } from 'react';
 import { Calendar, Users, Atom, BedDouble, Camera, Compass } from 'lucide-react';
-import { TRIP_DEPARTURE_ISO } from '../data/tripData';
-
-function getTimeLeft() {
-  const diff = Math.max(0, new Date(TRIP_DEPARTURE_ISO).getTime() - Date.now());
-  return {
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-  };
-}
 
 export function Hero() {
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTimeLeft(getTimeLeft()), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
 
   return (
     <section id="top" className="relative bg-slate-50">
@@ -37,8 +21,8 @@ export function Hero() {
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-[#062133]/65 px-3.5 py-1 text-xs font-bold text-cyan-200 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-cyan-300 animate-pulse" />
-              3 – 7 Απριλίου 2027 · Σε {timeLeft.days} ημέρες ({timeLeft.hours} ώρ.)
+              <span className="h-2 w-2 rounded-full bg-cyan-300" />
+              3 – 7 Απριλίου 2027
             </div>
 
             <h1 className="mt-4 text-4xl font-extrabold uppercase tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl lg:leading-[1.04]">
