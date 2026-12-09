@@ -1,4 +1,4 @@
-import { Calendar, Users, Atom, MapPin, Camera, Compass } from 'lucide-react';
+import { Calendar, Users, Atom, MapPin } from 'lucide-react';
 
 export function Hero() {
 
@@ -46,21 +46,14 @@ export function Hero() {
               μαθητές μας θα γνωρίσουν από κοντά την αιχμή της σύγχρονης επιστήμης και τεχνολογίας.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href="#gallery"
-                className="inline-flex items-center gap-2 rounded-full bg-cyan-400 px-6 py-3 text-sm font-extrabold text-[#062133] shadow-lg shadow-cyan-500/30 transition hover:bg-cyan-300"
-              >
-                <Camera className="h-4 w-4" />
-                Εξερεύνησε τα Μέρη
-              </a>
-              <a
-                href="#map"
-                className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-[#062133]/50 px-6 py-3 text-sm font-bold text-white backdrop-blur-md transition hover:bg-white/20"
-              >
-                <Compass className="h-4 w-4" />
-                Χάρτης Διαδρομής
-              </a>
+            <div className="mt-7 inline-flex items-center gap-3 border-t border-white/20 pt-4">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200/85">
+                Υπερήφανος Χορηγός
+              </span>
+              <span className="h-4 w-px bg-white/25" aria-hidden="true" />
+              <span className="font-sans text-lg font-black italic tracking-wider text-white drop-shadow-xs sm:text-xl">
+                FLUOR<sup className="ml-0.5 text-[10px] font-semibold not-italic opacity-80">®</sup>
+              </span>
             </div>
           </div>
         </div>
