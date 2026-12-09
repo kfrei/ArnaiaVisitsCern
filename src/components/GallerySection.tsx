@@ -1,125 +1,6 @@
-import { useRef, useState } from 'react';
-import { Camera, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Mountain, X, ZoomIn } from 'lucide-react';
 import { GALLERY_GROUPS, type GalleryGroup } from '../data/tripData';
-
-function DestinationCard({
-  group,
-  onOpenLightbox,
-}: {
-  group: GalleryGroup;
-  onOpenLightbox: (group: GalleryGroup, startIndex: number) => void;
-}) {
-  const [idx, setIdx] = useState(0);
-  const total = group.photos.length;
-  const current = group.photos[idx];
-
-  const prev = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIdx((i) => (i - 1 + total) % total);
-  };
-
-  const next = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIdx((i) => (i + 1) % total);
-  };
-
-  return (
-    <article
-      className={`overflow-hidden rounded-3xl border bg-white shadow-sm transition hover:shadow-lg ${
-        group.highlight ? 'border-sky-300 ring-1 ring-sky-100' : 'border-slate-200'
-      }`}
-    >
-      {/* Main Photo with carousel controls */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onOpenLightbox(group, idx)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onOpenLightbox(group, idx);
-          }
-        }}
-        className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden bg-slate-900"
-      >
-        <img
-          src={current.src}
-          alt={current.caption}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-        />
-
-        {/* Top badges */}
-        <span className="absolute left-3 top-3 rounded-full bg-[#071b36]/80 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
-          {group.day}
-        </span>
-        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
-          {idx + 1}/{total} <ZoomIn className="h-3 w-3" />
-        </span>
-
-        {/* Prev / Next arrows */}
-        {total > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={prev}
-              aria-label="Προηγούμενη φωτογραφία"
-              className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#0b2545] shadow-md transition hover:bg-white"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Επόμενη φωτογραφία"
-              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#0b2545] shadow-md transition hover:bg-white"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </>
-        )}
-
-        {/* Caption bar */}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-3.5 pb-2.5 pt-6">
-          <p className="text-xs font-medium text-white/95 line-clamp-1">{current.caption}</p>
-        </div>
-      </div>
-
-      {/* Mini Thumbnails Strip (3-4 photos visible at a glance!) */}
-      <div className="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50 px-3 py-2">
-        {group.photos.map((p, i) => (
-          <button
-            key={p.src + i}
-            type="button"
-            onClick={() => setIdx(i)}
-            aria-label={`Φωτογραφία ${i + 1}`}
-            className={`relative h-11 flex-1 overflow-hidden rounded-lg border-2 transition ${
-              i === idx
-                ? 'border-sky-500 opacity-100 shadow-xs'
-                : 'border-transparent opacity-65 hover:opacity-100'
-            }`}
-          >
-            <img
-              src={p.src}
-              alt={p.caption}
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-          </button>
-        ))}
-      </div>
-
-      {/* Compact Title */}
-      <div className="px-4 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
-          {group.location}
-        </p>
-        <h3 className="mt-0.5 text-base font-extrabold text-[#0b2545]">{group.title}</h3>
-      </div>
-    </article>
-  );
-}
 
 export function GallerySection() {
   const [lightbox, setLightbox] = useState<{ group: GalleryGroup; index: number } | null>(null);
@@ -138,62 +19,183 @@ export function GallerySection() {
     });
   };
 
+  // Keyboard arrows inside lightbox
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
+
   const activePhoto = lightbox ? lightbox.group.photos[lightbox.index] : null;
 
   return (
-    <section id="gallery" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
-            <Camera className="h-3.5 w-3.5" /> Τα Μέρη που θα Επισκεφθούμε
-          </span>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0b2545] sm:text-3xl">
-            Εικόνες από τις Άλπεις &amp; το CERN
-          </h2>
+    <section id="gallery" className="pt-8 sm:pt-10">
+      {/* Quick Jump Strip to Each Destination Zone */}
+      <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+          {GALLERY_GROUPS.map((g, idx) => (
+            <a
+              key={g.id}
+              href={`#zone-${g.id}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-[#062133] shadow-2xs transition hover:border-cyan-400 hover:bg-cyan-50"
+            >
+              <span className="text-cyan-600">{String(idx + 1).padStart(2, '0')}</span>
+              {g.title.split('—')[0].trim()}
+            </a>
+          ))}
         </div>
-        <p className="text-xs font-medium text-slate-500">
-          Πάτησε στα μικρά thumbnails ή στη φωτογραφία για μεγέθυνση
-        </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {GALLERY_GROUPS.map((group) => (
-          <DestinationCard key={group.id} group={group} onOpenLightbox={openLightbox} />
-        ))}
+      {/* Alternating Full-Width Destination Zones (HASI-inspired rhythm) */}
+      <div>
+        {GALLERY_GROUPS.map((group, zoneIdx) => {
+          const isDark = Boolean(group.highlight);
+          const isTinted = !isDark && zoneIdx % 2 === 1;
+          const isFour = group.photos.length >= 4;
+
+          return (
+            <div
+              key={group.id}
+              id={`zone-${group.id}`}
+              className={`scroll-mt-16 py-11 sm:py-14 ${
+                isDark
+                  ? 'bg-[#062133] text-white'
+                  : isTinted
+                    ? 'bg-slate-100/80 text-[#062133]'
+                    : 'bg-white text-[#062133]'
+              }`}
+            >
+              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                {/* Zone Header */}
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${
+                          isDark
+                            ? 'bg-cyan-400/20 text-cyan-300 ring-1 ring-cyan-400/35'
+                            : 'bg-cyan-100 text-cyan-900'
+                        }`}
+                      >
+                        {String(zoneIdx + 1).padStart(2, '0')} · {group.day}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                          isDark ? 'text-slate-300' : 'text-slate-500'
+                        }`}
+                      >
+                        <Mountain className="h-3.5 w-3.5 text-cyan-500" />
+                        {group.location}
+                      </span>
+                    </div>
+                    <h2
+                      className={`mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl ${
+                        isDark ? 'text-white' : 'text-[#062133]'
+                      }`}
+                    >
+                      {group.title}
+                    </h2>
+                  </div>
+
+                  <span
+                    className={`text-xs font-semibold ${
+                      isDark ? 'text-cyan-200/80' : 'text-slate-400'
+                    }`}
+                  >
+                    {group.photos.length} φωτογραφίες · πάτησε για zoom
+                  </span>
+                </div>
+
+                {/* 3 or 4 Photo Cards with Hover & Click Zoom Animation */}
+                <div
+                  className={`mt-5 grid gap-3.5 sm:gap-4 ${
+                    isFour
+                      ? 'grid-cols-2 lg:grid-cols-4'
+                      : 'grid-cols-1 sm:grid-cols-3'
+                  }`}
+                >
+                  {group.photos.map((photo, photoIdx) => (
+                    <button
+                      key={photo.src + photoIdx}
+                      type="button"
+                      onClick={() => openLightbox(group, photoIdx)}
+                      className={`group relative overflow-hidden rounded-2xl text-left shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl active:scale-[0.97] ${
+                        isFour ? 'aspect-[4/5] sm:aspect-[4/4.6]' : 'aspect-[4/3]'
+                      } ${
+                        isDark
+                          ? 'ring-1 ring-white/15 bg-slate-900'
+                          : 'ring-1 ring-slate-200/80 bg-slate-200'
+                      }`}
+                    >
+                      <img
+                        src={photo.src}
+                        alt={photo.caption}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                      />
+
+                      {/* Subtle dark gradient at bottom */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#062133]/85 via-[#062133]/15 to-transparent transition-opacity duration-300 group-hover:from-[#062133]/75" />
+
+                      {/* Zoom pill on hover */}
+                      <span className="absolute right-2.5 top-2.5 flex h-8 w-8 scale-90 items-center justify-center rounded-full bg-white/90 text-[#062133] opacity-0 shadow-md backdrop-blur-xs transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+                        <ZoomIn className="h-4 w-4" />
+                      </span>
+
+                      {/* Caption overlay */}
+                      <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5">
+                        <p className="text-xs font-bold leading-snug text-white drop-shadow-xs sm:text-sm">
+                          {photo.caption}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Fullscreen Lightbox */}
+      {/* Animated Click-Zoom Fullscreen Lightbox */}
       <dialog
         ref={dialogRef}
+        onClose={() => setLightbox(null)}
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current.close();
         }}
-        className="m-auto max-h-[92vh] w-[94vw] max-w-4xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl"
+        className="m-auto max-h-[92vh] w-[94vw] max-w-5xl overflow-hidden rounded-3xl bg-[#062133] p-0 text-white shadow-2xl ring-1 ring-white/15"
       >
         {lightbox && activePhoto && (
           <div>
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
                   {lightbox.group.day} · {lightbox.index + 1} / {lightbox.group.photos.length}
                 </p>
-                <h3 className="text-base font-extrabold text-[#0b2545]">{lightbox.group.title}</h3>
+                <h3 className="text-base font-extrabold text-white">{lightbox.group.title}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
                 aria-label="Κλείσιμο"
-                className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="relative bg-slate-950">
+            <div className="relative flex items-center justify-center bg-black/60">
               <img
+                key={activePhoto.src}
                 src={activePhoto.src}
                 alt={activePhoto.caption}
-                className="max-h-[68vh] w-full object-contain"
+                className="max-h-[68vh] w-full object-contain animate-[lightboxZoomIn_0.25s_ease-out]"
               />
               {lightbox.group.photos.length > 1 && (
                 <>
@@ -201,7 +203,7 @@ export function GallerySection() {
                     type="button"
                     onClick={() => stepLightbox(-1)}
                     aria-label="Προηγούμενη"
-                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b2545] shadow-lg hover:bg-white"
+                    className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#062133] shadow-lg transition hover:scale-105 hover:bg-white"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -209,7 +211,7 @@ export function GallerySection() {
                     type="button"
                     onClick={() => stepLightbox(1)}
                     aria-label="Επόμενη"
-                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b2545] shadow-lg hover:bg-white"
+                    className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#062133] shadow-lg transition hover:scale-105 hover:bg-white"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -217,16 +219,18 @@ export function GallerySection() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-              <p className="text-sm font-medium text-slate-700">{activePhoto.caption}</p>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3.5">
+              <p className="text-sm font-semibold text-slate-100">{activePhoto.caption}</p>
               <div className="flex gap-1.5">
                 {lightbox.group.photos.map((p, i) => (
                   <button
                     key={p.src + i}
                     type="button"
                     onClick={() => setLightbox({ ...lightbox, index: i })}
-                    className={`h-10 w-14 overflow-hidden rounded-lg border-2 ${
-                      i === lightbox.index ? 'border-sky-500' : 'border-transparent opacity-60'
+                    className={`h-11 w-16 overflow-hidden rounded-lg border-2 transition ${
+                      i === lightbox.index
+                        ? 'border-cyan-400 scale-105 opacity-100'
+                        : 'border-transparent opacity-55 hover:opacity-100'
                     }`}
                   >
                     <img src={p.src} alt="" className="h-full w-full object-cover" />

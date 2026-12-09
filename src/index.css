@@ -16,10 +16,35 @@
   }
 }
 
-/* Native dialog backdrop */
-dialog::backdrop {
-  background: rgba(7, 27, 54, 0.82);
-  backdrop-filter: blur(6px);
+/* Click-zoom lightbox animation */
+@keyframes lightboxZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+dialog[open] {
+  animation: lightboxZoomIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+dialog[open]::backdrop {
+  background: rgba(6, 26, 43, 0.88);
+  backdrop-filter: blur(8px);
+  animation: backdropFadeIn 0.22s ease-out forwards;
 }
 
 /* Subtle horizontal scrollbar hide for mobile pills */
