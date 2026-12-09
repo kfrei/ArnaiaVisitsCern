@@ -94,7 +94,7 @@ export function GallerySection() {
                           isDark ? 'text-slate-300' : 'text-slate-500'
                         }`}
                       >
-                        <Mountain className="h-3.5 w-3.5 text-cyan-500" />
+                        <Mountain className="h-4 w-4 text-sky-400" />
                         {group.location}
                       </span>
                     </div>

@@ -61,11 +61,9 @@ export function Hero() {
 
       {/* Floating White Summary Bar */}
       <div className="relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/10 sm:p-5 lg:grid-cols-4">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-600">
-              <Calendar className="h-5 w-5" />
-            </span>
+        <div className="grid grid-cols-2 gap-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-900/10 sm:p-6 lg:grid-cols-4">
+          <div className="flex items-start gap-3.5">
+            <Calendar className="mt-0.5 h-7 w-7 shrink-0 text-sky-500 stroke-[1.75]" />
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Ημερομηνίες
@@ -75,10 +73,8 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
-              <Users className="h-5 w-5" />
-            </span>
+          <div className="flex items-start gap-3.5">
+            <Users className="mt-0.5 h-7 w-7 shrink-0 text-sky-500 stroke-[1.75]" />
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Αποστολή
@@ -88,10 +84,8 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
-              <MapPin className="h-5 w-5" />
-            </span>
+          <div className="flex items-start gap-3.5">
+            <MapPin className="mt-0.5 h-7 w-7 shrink-0 text-sky-500 stroke-[1.75]" />
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Πόλεις
@@ -103,10 +97,8 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-              <Atom className="h-5 w-5" />
-            </span>
+          <div className="flex items-start gap-3.5">
+            <Atom className="mt-0.5 h-7 w-7 shrink-0 text-sky-500 stroke-[1.75]" />
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 CERN Gateway

@@ -15,8 +15,8 @@ export function Itinerary() {
     <section id="itinerary" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
-            <CalendarDays className="h-3.5 w-3.5" /> Πρόγραμμα &amp; Διανυκτερεύσεις
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-600">
+            <CalendarDays className="h-4.5 w-4.5 text-sky-500" /> Πρόγραμμα &amp; Διανυκτερεύσεις
           </span>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0b2545] sm:text-3xl">
             3 – 7 Απριλίου 2027 (5 Ημέρες)
@@ -35,18 +35,13 @@ export function Itinerary() {
       </div>
 
       {/* Overnights Strip — Every Night Clear at a Glance */}
-      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {OVERNIGHTS.map((o) => (
           <div
             key={o.night}
-            className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs"
+            className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
           >
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
-              style={{ backgroundColor: o.color }}
-            >
-              <BedDouble className="h-4 w-4" />
-            </span>
+            <BedDouble className="h-7 w-7 shrink-0 text-sky-500 stroke-[1.75]" />
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 {o.night}ο βράδυ · {o.date}
@@ -111,7 +106,7 @@ export function Itinerary() {
                 </div>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
-                <BedDouble className="h-3.5 w-3.5 text-sky-600" />
+                <BedDouble className="h-4 w-4 text-sky-500" />
                 {day.overnight}
               </span>
             </div>

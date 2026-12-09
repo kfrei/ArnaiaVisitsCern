@@ -288,8 +288,8 @@ export function RouteMap() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
-              <Compass className="h-3.5 w-3.5" /> Η Διαδρομή στον Χάρτη
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-600">
+              <Compass className="h-4.5 w-4.5 text-sky-500" /> Η Διαδρομή στον Χάρτη
             </span>
             <h2 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-lg font-extrabold tracking-tight text-[#0b2545] sm:text-xl">
               {['Αρναία', 'SKG', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'SKG', 'Αρναία'].map((city, i) => (
