@@ -183,7 +183,7 @@ export const MAP_STOPS: MapStop[] = [
     lng: 6.1856,
     routeInfo: '~30\' από Annecy · Θέα 360° Γενεύης',
     altitude: '1.100 μ.',
-    image: '/images/places/saleve-3.jpg',
+    image: '/images/places/saleve-2.jpg?v=2',
   },
   {
     id: 9,
@@ -319,10 +319,9 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     youtubeId: 'JftX9pi6H-8',
     videoTitle: 'Ανάβαση με το Téléphérique du Salève',
     photos: [
-      { src: '/images/places/saleve-3.jpg', caption: 'Θέα στη Γενεύη & το Jet d\'Eau από το Salève' },
-      { src: '/images/places/saleve-2.jpg', caption: 'Η καμπίνα του Téléphérique du Salève' },
-      { src: '/images/places/saleve-4.jpg', caption: 'Πανόραμα Γενεύης και Λίμνης Λεμάν από τα 1.100 μ.' },
-      { src: '/images/places/saleve.jpg', caption: 'Αλπική θέα από την κορυφή του Salève' },
+      { src: '/images/places/saleve-2.jpg?v=2', caption: 'Ο σταθμός κορυφής & η καμπίνα του Téléphérique du Salève' },
+      { src: '/images/places/saleve-3.jpg?v=2', caption: 'Πανοραμική θέα της Γενεύης & της Λίμνης Λεμάν (1.100 μ.)' },
+      { src: '/images/places/saleve-4.jpg?v=2', caption: 'Οι χιονισμένες κορυφές του Mont Blanc από το Salève' },
     ],
   },
   {
@@ -335,7 +334,7 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     photos: [
       { src: '/images/places/geneva.jpg', caption: 'Το εμβληματικό σιντριβάνι Jet d\'Eau (140 μ.)' },
       { src: '/images/places/geneva-2.jpg', caption: 'Broken Chair στην Πλατεία των Εθνών (ΟΗΕ)' },
-      { src: '/images/places/saleve-3.jpg', caption: 'Η Γενεύη και η Λίμνη Λεμάν από ψηλά' },
+      { src: '/images/places/saleve-3.jpg?v=2', caption: 'Η Γενεύη και η Λίμνη Λεμάν από ψηλά' },
     ],
   },
   {
