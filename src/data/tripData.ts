@@ -278,8 +278,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     videoTitle: 'Annecy — Παλιά Πόλη & Λίμνη (4K)',
     photos: [
       { src: '/images/places/annecy.jpg', caption: 'Palais de l\'Île στην Παλιά Πόλη' },
-      { src: '/images/places/annecy-2.jpg', caption: 'Η τιρκουάζ Λίμνη Annecy & τα βουνά' },
-      { src: '/images/places/annecy-3.jpg', caption: 'Τα μεσαιωνικά κανάλια του ποταμού Thiou' },
+      { src: '/images/places/annecy-2.jpg?v=2', caption: 'Η τιρκουάζ Λίμνη Annecy & τα βουνά' },
+      { src: '/images/places/annecy-3.jpg?v=2', caption: 'Τα μεσαιωνικά κανάλια του ποταμού Thiou' },
       { src: '/images/places/annecy-4.jpg', caption: 'Η γέφυρα Pont des Amours στη λίμνη' },
     ],
   },
