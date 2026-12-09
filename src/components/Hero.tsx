@@ -22,23 +22,23 @@ export function Hero() {
 
         <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-lg lg:max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-[#062133]/65 px-3.5 py-1 text-xs font-bold text-cyan-200 backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-[#062133]/65 px-3.5 py-1.5 text-xs font-bold text-cyan-200 backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-cyan-300" />
               3 – 7 Απριλίου 2027
             </div>
 
-            <h1 className="mt-4 text-4xl font-extrabold uppercase tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl lg:leading-[1.04]">
+            <h1 className="mt-6 text-4xl font-extrabold uppercase tracking-tight text-white drop-shadow-md sm:mt-8 sm:text-5xl lg:text-6xl lg:leading-[1.06]">
               <span className="bg-gradient-to-r from-cyan-300 via-sky-200 to-white bg-clip-text text-transparent">
                 CERN
               </span>{' '}
               &amp; Άλπεις 2027
             </h1>
 
-            <p className="mt-2.5 text-sm font-semibold tracking-wide text-cyan-100 drop-shadow-xs sm:text-base">
+            <p className="mt-4 text-sm font-semibold tracking-wide text-cyan-100 drop-shadow-xs sm:mt-5 sm:text-base">
               Εκπαιδευτική Αποστολή Γυμνασίου Αρναίας
             </p>
 
-            <p className="mt-4 text-xs leading-relaxed text-slate-100 drop-shadow-sm sm:text-sm">
+            <p className="mt-6 text-xs leading-relaxed text-slate-100 drop-shadow-sm sm:mt-8 sm:text-sm sm:leading-7">
               Στο <strong>CERN</strong> — το μεγαλύτερο κέντρο σωματιδιακής φυσικής στον κόσμο —
               επιστήμονες από όλη τη Γη αναζητούν πώς δημιουργήθηκε το Σύμπαν. Μέσα από τον υπόγειο{' '}
               <strong>Μεγάλο Επιταχυντή Αδρονίων (LHC)</strong> μήκους 27 χλμ., όπου ανακαλύφθηκε
@@ -46,7 +46,7 @@ export function Hero() {
               μαθητές μας θα γνωρίσουν από κοντά την αιχμή της σύγχρονης επιστήμης και τεχνολογίας.
             </p>
 
-            <div className="mt-7 inline-flex items-center gap-3 border-t border-white/20 pt-4">
+            <div className="mt-9 inline-flex items-center gap-3 border-t border-white/20 pt-5 sm:mt-11">
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200/85">
                 Υπερήφανος Χορηγός
               </span>
