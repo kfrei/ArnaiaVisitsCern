@@ -72,9 +72,9 @@ export const DAY_COLORS: Record<number, string> = {
 export const TRIP_DEPARTURE_ISO = '2027-04-03T08:00:00+03:00';
 
 export const OVERNIGHTS: OvernightStay[] = [
-  { night: 1, date: 'Σάβ. 3/4', city: 'Σαμονί', country: 'Γαλλία · 1.035 μ.', color: DAY_COLORS[1] },
-  { night: 2, date: 'Κυρ. 4/4', city: 'Αννεσύ', country: 'Γαλλία · Λίμνη', color: DAY_COLORS[2] },
-  { night: 3, date: 'Δευ. 5/4', city: 'Αννεσύ', country: 'Γαλλία · Λίμνη', color: DAY_COLORS[3] },
+  { night: 1, date: 'Σάβ. 3/4', city: 'Chamonix', country: 'Γαλλία · 1.035 μ.', color: DAY_COLORS[1] },
+  { night: 2, date: 'Κυρ. 4/4', city: 'Annecy', country: 'Γαλλία · Λίμνη', color: DAY_COLORS[2] },
+  { night: 3, date: 'Δευ. 5/4', city: 'Annecy', country: 'Γαλλία · Λίμνη', color: DAY_COLORS[3] },
   { night: 4, date: 'Τρί. 6/4', city: 'Μιλάνο', country: 'Ιταλία', color: DAY_COLORS[4] },
 ];
 
@@ -95,8 +95,8 @@ export const MAP_STOPS: MapStop[] = [
   {
     id: 2,
     label: '2',
-    shortName: 'Σαμονί',
-    title: 'Σαμονί (Chamonix-Mont-Blanc)',
+    shortName: 'Chamonix',
+    title: 'Chamonix-Mont-Blanc',
     day: 1,
     dayLabel: 'Σάβ. 3/4 · 1η Διανυκτέρευση',
     lat: 45.9237,
@@ -121,13 +121,13 @@ export const MAP_STOPS: MapStop[] = [
   {
     id: 4,
     label: '4',
-    shortName: 'Αννεσύ',
-    title: 'Αννεσύ (Παλιά Πόλη & Λίμνη)',
+    shortName: 'Annecy',
+    title: 'Annecy (Παλιά Πόλη & Λίμνη)',
     day: 2,
     dayLabel: 'Κυρ. 4/4 & Δευ. 5/4 · 2 Διανυκτερεύσεις',
     lat: 45.8992,
     lng: 6.1294,
-    routeInfo: '~100 χλμ. από Σαμονί (~1 ώρα 15\')',
+    routeInfo: '~100 χλμ. από Chamonix (~1 ώρα 15\')',
     altitude: '450 μ.',
     image: '/images/places/annecy.jpg',
   },
@@ -140,7 +140,7 @@ export const MAP_STOPS: MapStop[] = [
     dayLabel: 'Δευ. 5/4',
     lat: 45.895,
     lng: 6.026,
-    routeInfo: '~15–20\' από Αννεσύ',
+    routeInfo: '~15–20\' από Annecy',
     altitude: '420 μ.',
     image: '/images/places/gorges-du-fier.jpg',
   },
@@ -179,7 +179,7 @@ export const MAP_STOPS: MapStop[] = [
     dayLabel: 'Τρί. 6/4 · 08:45–10:15',
     lat: 46.1539,
     lng: 6.1856,
-    routeInfo: '~30\' από Αννεσύ · Θέα 360° Γενεύης',
+    routeInfo: '~30\' από Annecy · Θέα 360° Γενεύης',
     altitude: '1.100 μ.',
     image: '/images/places/saleve-3.jpg',
   },
@@ -241,12 +241,12 @@ export const MAP_STOPS: MapStop[] = [
 export const GALLERY_GROUPS: GalleryGroup[] = [
   {
     id: 'chamonix',
-    title: 'Σαμονί & Mont Blanc',
+    title: 'Chamonix & Mont Blanc',
     location: '1.035 μ. · Άλπεις',
     day: 'Ημέρα 1',
     photos: [
       { src: '/images/places/chamonix.jpg', caption: 'Πανοραμική θέα Mont Blanc' },
-      { src: '/images/places/chamonix-2.jpg', caption: 'Ανατολή στο αλπικό χωριό Σαμονί' },
+      { src: '/images/places/chamonix-2.jpg', caption: 'Ανατολή στο αλπικό χωριό Chamonix' },
       { src: '/images/places/montenvers.jpg', caption: 'Οι χιονισμένες κορυφές πάνω από την κοιλάδα' },
     ],
   },
@@ -265,12 +265,12 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
   },
   {
     id: 'annecy',
-    title: 'Αννεσύ — Κανάλια & Λίμνη',
+    title: 'Annecy — Κανάλια & Λίμνη',
     location: '450 μ. · Άνω Σαβοΐα',
     day: 'Ημέρα 2 & 3',
     photos: [
       { src: '/images/places/annecy.jpg', caption: 'Palais de l\'Île στην Παλιά Πόλη' },
-      { src: '/images/places/annecy-2.jpg', caption: 'Η τιρκουάζ Λίμνη Αννεσύ & τα βουνά' },
+      { src: '/images/places/annecy-2.jpg', caption: 'Η τιρκουάζ Λίμνη Annecy & τα βουνά' },
       { src: '/images/places/annecy-3.jpg', caption: 'Τα μεσαιωνικά κανάλια του ποταμού Thiou' },
       { src: '/images/places/annecy-4.jpg', caption: 'Η γέφυρα Pont des Amours στη λίμνη' },
     ],
@@ -289,13 +289,13 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
   {
     id: 'menthon-forclaz',
     title: 'Κάστρο Menthon & Col de la Forclaz',
-    location: '560 – 1.150 μ. · Λίμνη Αννεσύ',
+    location: '560 – 1.150 μ. · Λίμνη Annecy',
     day: 'Ημέρα 3',
     photos: [
       { src: '/images/places/menthon.jpg', caption: 'Château de Menthon-Saint-Bernard' },
       { src: '/images/places/menthon-2.jpg', caption: 'Το μεσαιωνικό κάστρο πάνω από τη λίμνη' },
       { src: '/images/places/forclaz.jpg', caption: 'Αλεξίπτωτα πλαγιάς στο Col de la Forclaz (1.150 μ.)' },
-      { src: '/images/places/forclaz-2.jpg', caption: 'Πανοραμική θέα της Λίμνης Αννεσύ από το πέρασμα' },
+      { src: '/images/places/forclaz-2.jpg', caption: 'Πανοραμική θέα της Λίμνης Annecy από το πέρασμα' },
     ],
   },
   {
@@ -343,25 +343,25 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     date: '3 Απριλίου 2027',
     weekday: 'Σάββατο',
     title: 'Άφιξη στις Άλπεις',
-    overnight: 'Διανυκτέρευση: Σαμονί',
+    overnight: 'Διανυκτέρευση: Chamonix',
     color: DAY_COLORS[1],
     items: [
       { time: 'Πτήση', title: 'Θεσσαλονίκη (SKG) ➔ Μιλάνο Μαλπένσα (MXP) με Aegean' },
-      { time: '~3–3,5 ώρ.', title: 'Πούλμαν προς Σαμονί (σήραγγα Mont Blanc)' },
-      { time: 'Απόγευμα', title: 'Τακτοποίηση & βόλτα στο κέντρο του Σαμονί' },
+      { time: '~3–3,5 ώρ.', title: 'Πούλμαν προς Chamonix (σήραγγα Mont Blanc)' },
+      { time: 'Απόγευμα', title: 'Τακτοποίηση & βόλτα στο κέντρο του Chamonix' },
     ],
   },
   {
     day: 2,
     date: '4 Απριλίου 2027',
     weekday: 'Κυριακή',
-    title: 'Mer de Glace, Παγοσπηλιά & Αννεσύ',
-    overnight: 'Διανυκτέρευση: Αννεσύ',
+    title: 'Mer de Glace, Παγοσπηλιά & Annecy',
+    overnight: 'Διανυκτέρευση: Annecy',
     color: DAY_COLORS[2],
     items: [
       { time: '09:00–12:30', title: 'Κόκκινο τρενάκι Montenvers (1.913 μ.), Mer de Glace, Παγοσπηλιά & Glaciorium' },
-      { time: 'Μεσημέρι', title: 'Μετάβαση στο Αννεσύ (~1 ώρα & 15\')' },
-      { time: 'Απόγευμα', title: '1ωρη κρουαζιέρα στη Λίμνη Αννεσύ & Παλιά Πόλη' },
+      { time: 'Μεσημέρι', title: 'Μετάβαση στο Annecy (~1 ώρα & 15\')' },
+      { time: 'Απόγευμα', title: '1ωρη κρουαζιέρα στη Λίμνη Annecy & Παλιά Πόλη' },
     ],
   },
   {
@@ -369,12 +369,12 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     date: '5 Απριλίου 2027',
     weekday: 'Δευτέρα',
     title: 'Φαράγγι, Κάστρο & Col de la Forclaz',
-    overnight: 'Διανυκτέρευση: Αννεσύ',
+    overnight: 'Διανυκτέρευση: Annecy',
     color: DAY_COLORS[3],
     items: [
       { time: '10:00–11:30', title: 'Πεζοπορία στο φαράγγι Gorges du Fier' },
       { time: '13:30–16:30', title: 'Κάστρο Menthon-Saint-Bernard & πέρασμα Col de la Forclaz (1.150 μ.)' },
-      { time: 'Απόγευμα', title: 'Ελεύθερος χρόνος στην Παλιά Πόλη του Αννεσύ' },
+      { time: 'Απόγευμα', title: 'Ελεύθερος χρόνος στην Παλιά Πόλη του Annecy' },
     ],
   },
   {
@@ -409,15 +409,15 @@ export const TICKETS: TicketItem[] = [
   {
     id: 1,
     name: 'Τρενάκι Montenvers + Παγοσπηλιά & Glaciorium',
-    location: 'Σαμονί',
+    location: 'Chamonix',
     price: '~31,20 – 35,80 € (+3 €)',
     siteLabel: 'montblancnaturalresort.com',
     url: 'https://www.montblancnaturalresort.com',
   },
   {
     id: 2,
-    name: 'Κρουαζιέρα 1 ώρας στη Λίμνη Αννεσύ',
-    location: 'Αννεσύ',
+    name: 'Κρουαζιέρα 1 ώρας στη Λίμνη Annecy',
+    location: 'Annecy',
     price: '~14,50 – 20,00 €',
     siteLabel: 'bateaux-annecy.com',
     url: 'https://www.bateaux-annecy.com',
@@ -425,7 +425,7 @@ export const TICKETS: TicketItem[] = [
   {
     id: 3,
     name: 'Φαράγγι Gorges du Fier',
-    location: 'Αννεσύ',
+    location: 'Annecy',
     price: '~2,70 – 5,50 €',
     siteLabel: 'gorgesdufier.com',
     url: 'https://www.gorgesdufier.com',
@@ -433,7 +433,7 @@ export const TICKETS: TicketItem[] = [
   {
     id: 4,
     name: 'Κάστρο Château de Menthon',
-    location: 'Αννεσύ',
+    location: 'Annecy',
     price: '~5,50 – 6,00 €',
     siteLabel: 'chateau-de-menthon.com',
     url: 'https://www.chateau-de-menthon.com',

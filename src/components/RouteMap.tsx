@@ -94,7 +94,7 @@ export function RouteMap() {
               <Compass className="h-3.5 w-3.5" /> Η Διαδρομή στον Χάρτη
             </span>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0b2545] sm:text-3xl">
-              Μιλάνο ➔ Σαμονί ➔ Αννεσύ ➔ CERN ➔ Μπέργκαμο
+              Μιλάνο ➔ Chamonix ➔ Annecy ➔ CERN ➔ Μπέργκαμο
             </h2>
           </div>
 

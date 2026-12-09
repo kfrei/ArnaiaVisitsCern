@@ -109,7 +109,7 @@ export function Hero() {
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Διανυκτερεύσεις
               </p>
-              <p className="text-sm font-extrabold text-[#062133]">Σαμονί · 2× Αννεσύ · Μιλάνο</p>
+              <p className="text-sm font-extrabold text-[#062133]">Chamonix · 2× Annecy · Μιλάνο</p>
               <p className="text-[11px] text-slate-500">Με πρωινό · icore.travel</p>
             </div>
           </div>
