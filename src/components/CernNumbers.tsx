@@ -106,7 +106,11 @@ export function CernNumbers() {
                 του μποζονίου Higgs, του σωματιδίου που εξηγεί πώς αποκτά μάζα η ύλη. Έναν χρόνο
                 μετά, οι Peter Higgs και François Englert τιμήθηκαν με το{' '}
                 <strong className="text-white">Νόμπελ Φυσικής</strong>. Ο επιταχυντής βρίσκεται
-                περίπου 100 μέτρα κάτω από τη γη, στα σύνορα Ελβετίας–Γαλλίας.
+                περίπου 100 μέτρα κάτω από τη γη, στα σύνορα Ελβετίας και Γαλλίας. Εκεί γίνονται έως
+                και <strong className="text-white">1 δισεκατομμύριο συγκρούσεις πρωτονίων το
+                δευτερόλεπτο</strong>, αναπαράγοντας συνθήκες λίγο μετά τη Μεγάλη Έκρηξη. Και κάτι
+                ακόμα: στο CERN γεννήθηκε το 1989 ο{' '}
+                <strong className="text-white">Παγκόσμιος Ιστός (World Wide Web)</strong>.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
