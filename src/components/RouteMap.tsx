@@ -18,6 +18,7 @@ import {
   SkipForward,
   Mountain,
 } from 'lucide-react';
+import { caps } from '../utils/text';
 import { DAY_COLORS, MAP_STOPS, type MapStop } from '../data/tripData';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
@@ -307,8 +308,8 @@ export function RouteMap() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-              <Compass className="h-5 w-5 text-slate-700 stroke-[1.35]" /> Η Διαδρομή στον Χάρτη
+            <span className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-slate-600">
+              <Compass className="h-5 w-5 text-slate-700 stroke-[1.35]" /> {caps('Η Διαδρομή στον Χάρτη')}
             </span>
             <h2 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-lg font-extrabold tracking-tight text-[#0b2545] sm:text-xl">
               {['Αρναία', 'SKG', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'SKG', 'Αρναία'].map((city, i) => (

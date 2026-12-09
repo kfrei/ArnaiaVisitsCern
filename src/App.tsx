@@ -1,19 +1,21 @@
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { CernNumbers } from './components/CernNumbers';
 import { GallerySection } from './components/GallerySection';
-import { RouteMap } from './components/RouteMap';
 import { Itinerary } from './components/Itinerary';
+import { RouteMap } from './components/RouteMap';
 import { Footer } from './components/Footer';
 
 export function App() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#faf7f2] text-slate-900">
       <Navbar />
       <main>
         <Hero />
+        <CernNumbers />
         <GallerySection />
-        <RouteMap />
         <Itinerary />
+        <RouteMap />
       </main>
       <Footer />
     </div>

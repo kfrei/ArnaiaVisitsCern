@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Mountain, Play, X, ZoomIn } from 'lucide-react';
 import { GALLERY_GROUPS, type GalleryGroup } from '../data/tripData';
+import { Reveal } from './Reveal';
+import { caps } from '../utils/text';
+
+/** Bento tile order + spans (mobile: 2 cols, desktop: 4 cols, dense flow fills every cell). */
+const BENTO_LAYOUT: { id: string; span: string; short: string }[] = [
+  { id: 'cern', span: 'col-span-2 row-span-2', short: 'CERN Science Gateway' },
+  { id: 'ice-cave', span: 'row-span-2', short: 'Παγοσπηλιά Mer de Glace' },
+  { id: 'chamonix', span: '', short: 'Chamonix' },
+  { id: 'gorges', span: '', short: 'Gorges du Fier' },
+  { id: 'annecy', span: 'col-span-2', short: 'Annecy' },
+  { id: 'menthon-forclaz', span: 'lg:col-span-2', short: 'Κάστρο Menthon' },
+  { id: 'saleve', span: 'lg:col-span-2', short: 'Τελεφερίκ Salève' },
+  { id: 'geneva', span: 'col-span-2', short: 'Γενεύη' },
+];
 
 export function GallerySection() {
   const [lightbox, setLightbox] = useState<{ group: GalleryGroup; index: number } | null>(null);
@@ -39,20 +53,65 @@ export function GallerySection() {
   const activePhoto = lightbox ? lightbox.group.photos[lightbox.index] : null;
 
   return (
-    <section id="gallery" className="pt-8 sm:pt-10">
-      {/* Quick Jump Strip to Each Destination Zone */}
-      <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-          {GALLERY_GROUPS.map((g, idx) => (
-            <a
-              key={g.id}
-              href={`#zone-${g.id}`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-[#062133] shadow-2xs transition hover:border-cyan-400 hover:bg-cyan-50"
-            >
-              <span className="text-cyan-600">{String(idx + 1).padStart(2, '0')}</span>
-              {g.title.split('—')[0].trim()}
-            </a>
-          ))}
+    <section id="gallery" className="scroll-mt-16">
+      {/* Bento overview: all destinations at a glance */}
+      <div className="bg-[#faf7f2] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <p className="text-xs font-bold tracking-[0.2em] text-slate-500">
+              {caps('Οι προορισμοί μας')}
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#062133] sm:text-4xl">
+              8 μέρη που θα ζήσουμε
+            </h2>
+          </Reveal>
+
+          <div className="mt-8 grid grid-flow-dense auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4">
+            {BENTO_LAYOUT.map(({ id, span, short }, i) => {
+              const group = GALLERY_GROUPS.find((g) => g.id === id);
+              if (!group) return null;
+              const dayTag = group.day.split('·')[0].trim();
+              return (
+                <Reveal key={id} delay={i * 60} className={`${span} h-full`}>
+                  <div className="group relative h-full overflow-hidden rounded-3xl bg-slate-200 shadow-sm ring-1 ring-black/5 transition duration-500 hover:-translate-y-1 hover:shadow-xl">
+                    <img
+                      src={group.photos[0].src}
+                      alt={short}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#062133]/85 via-[#062133]/10 to-transparent" />
+
+                    {/* Whole tile scrolls to the detailed zone */}
+                    <a
+                      href={`#zone-${id}`}
+                      aria-label={`${short} — δες φωτογραφίες`}
+                      className="absolute inset-0 z-10"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => openVideo(group)}
+                      aria-label={`Βίντεο: ${short}`}
+                      className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/40 backdrop-blur-md transition hover:scale-110 hover:bg-white/30"
+                    >
+                      <Play className="ml-0.5 h-4 w-4 fill-white text-white" />
+                    </button>
+
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5 sm:p-5">
+                      <span className="inline-block rounded-full bg-[#f3ece0] px-2.5 py-0.5 text-[10px] font-bold text-[#4a3f32] sm:text-[11px]">
+                        {dayTag}
+                      </span>
+                      <h3 className="mt-1.5 text-sm font-extrabold leading-tight text-white drop-shadow sm:text-lg lg:text-xl">
+                        {short}
+                      </h3>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -81,13 +140,13 @@ export function GallerySection() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${
+                        className={`rounded-full px-3 py-0.5 text-[11px] font-extrabold tracking-wider ${
                           isDark
                             ? 'bg-cyan-400/20 text-cyan-300 ring-1 ring-cyan-400/35'
-                            : 'bg-cyan-100 text-cyan-900'
+                            : 'bg-[#f3ece0] text-[#4a3f32]'
                         }`}
                       >
-                        {String(zoneIdx + 1).padStart(2, '0')} · {group.day}
+                        {String(zoneIdx + 1).padStart(2, '0')} · {caps(group.day)}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 text-xs font-semibold ${
@@ -188,7 +247,7 @@ export function GallerySection() {
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                  {lightbox.group.day} · {lightbox.index + 1} / {lightbox.group.photos.length}
+                  {caps(lightbox.group.day)} · {lightbox.index + 1} / {lightbox.group.photos.length}
                 </p>
                 <h3 className="text-base font-extrabold text-white">{lightbox.group.title}</h3>
               </div>
@@ -268,7 +327,7 @@ export function GallerySection() {
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                  {activeVideo.day} · YouTube
+                  {caps(activeVideo.day)} · YOUTUBE
                 </p>
                 <h3 className="text-base font-extrabold text-white">{activeVideo.videoTitle}</h3>
               </div>
