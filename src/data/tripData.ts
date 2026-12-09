@@ -207,7 +207,7 @@ export const MAP_STOPS: MapStop[] = [
     lng: 6.0556,
     routeInfo: '~20\' από κέντρο Γενεύης · Lab A & Exhibition',
     altitude: '430 μ.',
-    image: '/images/places/cern.jpg',
+    image: '/images/places/cern-globe-sculpture.jpg',
     highlight: true,
   },
   {
@@ -329,10 +329,10 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     day: 'Ημέρα 4 · 14:00–15:30',
     highlight: true,
     photos: [
+      { src: '/images/places/cern-globe-sculpture.jpg', caption: 'Το γλυπτό «Wandering the Immeasurable» & η Σφαίρα του CERN' },
+      { src: '/images/places/cern-cms-detector.jpg', caption: 'Ο ανιχνευτής CMS στον Μεγάλο Επιταχυντή Αδρονίων (LHC)' },
       { src: '/images/places/cern.jpg', caption: 'CERN Science Gateway — αρχιτεκτονική Renzo Piano' },
-      { src: '/images/places/cern-2.jpg', caption: 'Η εμβληματική Σφαίρα Επιστήμης & Καινοτομίας (CERN Globe)' },
-      { src: '/images/places/cern-3.jpg', caption: 'Η σήραγγα του Μεγάλου Επιταχυντή Αδρονίων (LHC)' },
-      { src: '/images/places/cern-4.jpg', caption: 'Εκθέσεις & εγκαταστάσεις στο CERN' },
+      { src: '/images/places/cern-3.jpg', caption: 'Η υπόγεια σήραγγα του LHC' },
     ],
   },
 ];
