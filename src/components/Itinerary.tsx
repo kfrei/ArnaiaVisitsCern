@@ -1,5 +1,25 @@
 import { useRef, useState } from 'react';
-import { CalendarDays, BedDouble, Atom, ZoomIn, X } from 'lucide-react';
+import { CalendarDays, BedDouble, ZoomIn, X } from 'lucide-react';
+
+function ClassicAtomIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+      <ellipse cx="12" cy="12" rx="10" ry="4.2" />
+      <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)" />
+      <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)" />
+    </svg>
+  );
+}
 import { ITINERARY_DAYS, OVERNIGHTS } from '../data/tripData';
 
 export function Itinerary() {
@@ -28,7 +48,7 @@ export function Itinerary() {
           onClick={() => agendaDialogRef.current?.showModal()}
           className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#d6c7ae] bg-[#f3ece0] px-4 py-2 text-xs font-bold text-[#4a3f32] shadow-2xs transition hover:bg-[#eadfcd] sm:self-end"
         >
-          <Atom className="h-5 w-5 text-slate-700 stroke-[1.35]" />
+          <ClassicAtomIcon className="h-5 w-5 text-slate-700" />
           CERN Agenda (6/4 · 14:00)
           <ZoomIn className="h-4.5 w-4.5 text-slate-700 stroke-[1.35]" />
         </button>
