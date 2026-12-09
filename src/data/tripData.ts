@@ -326,8 +326,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     title: 'Annecy — Κανάλια & Λίμνη',
     location: '450 μ. · Άνω Σαβοΐα',
     day: 'Ημέρα 2 & 3',
-    youtubeId: 'w0PzlrTO0BI',
-    videoTitle: 'Annecy — Παλιά Πόλη & Λίμνη (3:17)',
+    youtubeId: 'DezVM77tpNY',
+    videoTitle: 'Annecy — Παλιά Πόλη & Λίμνη',
     photos: [
       { src: '/images/places/annecy.jpg', caption: 'Palais de l\'Île στην Παλιά Πόλη' },
       { src: '/images/places/annecy-2.jpg?v=2', caption: 'Η τιρκουάζ Λίμνη Annecy & τα βουνά' },
