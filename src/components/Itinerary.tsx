@@ -12,7 +12,7 @@ export function Itinerary() {
       : ITINERARY_DAYS.filter((d) => d.day === selectedDay);
 
   return (
-    <section id="itinerary" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <section id="itinerary" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">

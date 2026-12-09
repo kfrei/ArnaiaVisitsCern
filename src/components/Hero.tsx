@@ -20,7 +20,7 @@ export function Hero() {
           <div className="hidden sm:block absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#062133]/75 to-transparent" />
         </div>
 
-        <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-lg lg:max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-[#062133]/65 px-3.5 py-1 text-xs font-bold text-cyan-200 backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-cyan-300" />
@@ -60,7 +60,7 @@ export function Hero() {
       </div>
 
       {/* Floating White Summary Bar */}
-      <div className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/10 sm:p-5 lg:grid-cols-4">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-600">

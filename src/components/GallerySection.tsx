@@ -41,7 +41,7 @@ export function GallerySection() {
   return (
     <section id="gallery" className="pt-8 sm:pt-10">
       {/* Quick Jump Strip to Each Destination Zone */}
-      <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
         <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
           {GALLERY_GROUPS.map((g, idx) => (
             <a
@@ -75,7 +75,7 @@ export function GallerySection() {
                     : 'bg-white text-[#062133]'
               }`}
             >
-              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 {/* Zone Header + YouTube Video Button */}
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
