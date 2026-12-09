@@ -46,18 +46,18 @@ export function CernNumbers() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">{caps('Γιατί το CERN')}</p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Το CERN σε αριθμούς
-          </h2>
-          <p className="mt-6 text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
-            Στο <strong className="text-white">CERN</strong> — το μεγαλύτερο κέντρο σωματιδιακής
-            φυσικής στον κόσμο — επιστήμονες από όλη τη Γη αναζητούν πώς δημιουργήθηκε το Σύμπαν.
+          <p className="mt-5 text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
+            Στο <strong className="text-white">CERN</strong>, το μεγαλύτερο κέντρο σωματιδιακής
+            φυσικής στον κόσμο, επιστήμονες από όλη τη Γη αναζητούν πώς δημιουργήθηκε το Σύμπαν.
             Μέσα από τον υπόγειο{' '}
             <strong className="text-white">Μεγάλο Επιταχυντή Αδρονίων (LHC)</strong> μήκους 27 χλμ.,
             όπου ανακαλύφθηκε το <strong className="text-white">μποζόνιο Higgs</strong> (το περίφημο{' '}
             <em>«σωματίδιο του Θεού»</em>), οι μαθητές μας θα γνωρίσουν από κοντά την αιχμή της
             σύγχρονης επιστήμης και τεχνολογίας.
           </p>
+          <h2 className="mt-10 text-3xl font-extrabold tracking-tight sm:text-5xl">
+            Το CERN σε αριθμούς
+          </h2>
         </Reveal>
 
         {/* Stat cards */}
@@ -103,7 +103,7 @@ export function CernNumbers() {
               </h3>
               <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
                 Στις 4 Ιουλίου 2012 τα πειράματα ATLAS και CMS του CERN ανακοίνωσαν την ανακάλυψη
-                του μποζονίου Higgs — του σωματιδίου που εξηγεί πώς αποκτά μάζα η ύλη. Έναν χρόνο
+                του μποζονίου Higgs, του σωματιδίου που εξηγεί πώς αποκτά μάζα η ύλη. Έναν χρόνο
                 μετά, οι Peter Higgs και François Englert τιμήθηκαν με το{' '}
                 <strong className="text-white">Νόμπελ Φυσικής</strong>. Ο επιταχυντής βρίσκεται
                 περίπου 100 μέτρα κάτω από τη γη, στα σύνορα Ελβετίας–Γαλλίας.
