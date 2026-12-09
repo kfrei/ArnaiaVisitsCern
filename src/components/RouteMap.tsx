@@ -184,83 +184,104 @@ export function RouteMap() {
   const [tourIndex, setTourIndex] = useState(0);
   const [travelPos, setTravelPos] = useState<{ lat: number; lng: number } | null>(null);
   const [travelZoom, setTravelZoom] = useState<number | null>(null);
+  const [isStepping, setIsStepping] = useState(false);
+  const animRafRef = useRef<number>(0);
 
   const selectedStop = useMemo(
     () => (selectedId === null ? null : MAP_STOPS.find((s) => s.id === selectedId) ?? null),
     [selectedId],
   );
 
-  // Smooth, leisurely fly-through loop with steady regional zoom (zero zoom jumps!)
-  useEffect(() => {
-    if (!tourActive || tourPaused) return;
+  const cancelAnim = () => {
+    if (animRafRef.current) {
+      cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = 0;
+    }
+  };
 
-    const pauseMs = 1900;
-    let rafId = 0;
+  const runGlide = (fromIdx: number, toIdx: number, onComplete?: () => void) => {
+    cancelAnim();
+    const from = MAP_STOPS[fromIdx];
+    const to = MAP_STOPS[toIdx];
+    const km = distKm(from, to);
+    const travelMs = km > 500 ? 4200 : km > 120 ? 3200 : km > 30 ? 2600 : 2100;
+    setTravelZoom(getSteadyZoomForLeg(km));
+    setIsStepping(true);
+
+    // When moving backwards, drop tourIndex to toIdx first so the line retracts cleanly
+    if (toIdx < fromIdx) {
+      setTourIndex(toIdx);
+    }
+
+    const start = performance.now();
+    const animate = (now: number) => {
+      const t = Math.min(1, (now - start) / travelMs);
+      const eased = -(Math.cos(Math.PI * t) - 1) / 2;
+
+      setTravelPos({
+        lat: from.lat + (to.lat - from.lat) * eased,
+        lng: from.lng + (to.lng - from.lng) * eased,
+      });
+
+      if (t < 1) {
+        animRafRef.current = requestAnimationFrame(animate);
+      } else {
+        animRafRef.current = 0;
+        setTravelPos(null);
+        setIsStepping(false);
+        setTourIndex(toIdx);
+        onComplete?.();
+      }
+    };
+
+    animRafRef.current = requestAnimationFrame(animate);
+  };
+
+  // Auto-advance loop while playing (and not mid-manual-glide)
+  useEffect(() => {
+    if (!tourActive || tourPaused || isStepping) return;
 
     const timer = window.setTimeout(() => {
       if (tourIndex >= MAP_STOPS.length - 1) {
         setTourPaused(true);
         return;
       }
-
-      const from = MAP_STOPS[tourIndex];
-      const to = MAP_STOPS[tourIndex + 1];
-      const km = distKm(from, to);
-      // Slower, scenic line drawing so the route is easy and pleasant to follow
-      const travelMs = km > 500 ? 4200 : km > 120 ? 3200 : km > 30 ? 2600 : 2100;
-      const legZoom = getSteadyZoomForLeg(km);
-      setTravelZoom(legZoom);
-
-      const start = performance.now();
-
-      const animate = (now: number) => {
-        const t = Math.min(1, (now - start) / travelMs);
-        // Gentle sine ease-in-out for steady, cinematic gliding
-        const eased = -(Math.cos(Math.PI * t) - 1) / 2;
-
-        setTravelPos({
-          lat: from.lat + (to.lat - from.lat) * eased,
-          lng: from.lng + (to.lng - from.lng) * eased,
-        });
-
-        if (t < 1) {
-          rafId = requestAnimationFrame(animate);
-        } else {
-          setTravelPos(null);
-          setTourIndex((i) => Math.min(MAP_STOPS.length - 1, i + 1));
-        }
-      };
-
-      rafId = requestAnimationFrame(animate);
-    }, pauseMs);
+      runGlide(tourIndex, tourIndex + 1);
+    }, 1900);
 
     return () => {
       window.clearTimeout(timer);
-      if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [tourActive, tourPaused, tourIndex]);
+  }, [tourActive, tourPaused, tourIndex, isStepping]);
+
+  // Cleanup animation frame on unmount
+  useEffect(() => cancelAnim, []);
 
   const startTour = () => {
+    cancelAnim();
     setSelectedId(null);
     setInfoStop(null);
     setTourIndex(0);
     setTravelPos(null);
     setTravelZoom(8);
+    setIsStepping(false);
     setTourPaused(false);
     setTourActive(true);
   };
 
   const stopTour = () => {
+    cancelAnim();
     setTourActive(false);
     setTourPaused(false);
+    setIsStepping(false);
     setTravelPos(null);
     setTravelZoom(null);
   };
 
   const stepTour = (delta: number) => {
-    setTravelPos(null);
-    setTravelZoom(8);
-    setTourIndex((i) => Math.max(0, Math.min(MAP_STOPS.length - 1, i + delta)));
+    const nextIdx = Math.max(0, Math.min(MAP_STOPS.length - 1, tourIndex + delta));
+    if (nextIdx === tourIndex) return;
+    runGlide(tourIndex, nextIdx);
   };
 
   const handleSelectPlace = (id: number | null) => {
