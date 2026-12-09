@@ -8,7 +8,7 @@ export function Hero() {
       <div className="relative flex min-h-[560px] items-center overflow-hidden bg-[#062133] pb-28 pt-12 text-white sm:min-h-[650px] sm:pb-32 sm:pt-16 lg:min-h-[720px]">
         <div className="absolute inset-0">
           <img
-            src="/images/hero-alps-cern.jpg?v=3"
+            src="/images/hero-alps-cern.jpg?v=4"
             alt="Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN"
             fetchPriority="high"
             className="h-full w-full object-cover object-[70%_55%] sm:object-center"
