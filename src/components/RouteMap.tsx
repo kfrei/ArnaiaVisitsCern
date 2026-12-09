@@ -29,8 +29,9 @@ function distKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }
 }
 
 function getZoomForLeg(km: number): number {
+  if (km > 600) return 5.8; // International flights: SKG <-> Milan/Bergamo
   if (km > 180) return 8.2; // MXP -> Chamonix, CERN -> Milan
-  if (km > 60) return 9.4;  // Chamonix -> Annecy, Milan -> Bergamo
+  if (km > 50) return 9.4;  // Arnaia <-> SKG, Chamonix -> Annecy, Milan -> Bergamo
   if (km > 15) return 10.6; // Annecy -> Saleve -> Geneva -> CERN
   return 11.4;              // Short local hops
 }
@@ -199,10 +200,10 @@ export function RouteMap() {
       const to = MAP_STOPS[tourIndex + 1];
       const km = distKm(from, to);
       // Longer legs travel slightly slower so the eye comfortably tracks the Alps crossing
-      const travelMs = km > 150 ? 2200 : km > 40 ? 1700 : 1250;
-      const startZoom = travelZoom ?? 10.6;
+      const travelMs = km > 600 ? 2600 : km > 150 ? 2200 : km > 40 ? 1700 : 1250;
+      const startZoom = travelZoom ?? 10.2;
       const midZoom = getZoomForLeg(km);
-      const endZoom = km > 150 ? 9.8 : 10.8;
+      const endZoom = km > 600 ? 9.4 : km > 150 ? 9.8 : 10.8;
 
       const start = performance.now();
 
@@ -290,13 +291,13 @@ export function RouteMap() {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
               <Compass className="h-3.5 w-3.5" /> Η Διαδρομή στον Χάρτη
             </span>
-            <h2 className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xl font-extrabold tracking-tight text-[#0b2545] sm:text-2xl">
-              {['Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο'].map((city, i) => (
-                <span key={`${city}-${i}`} className="inline-flex items-center gap-2.5">
+            <h2 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-lg font-extrabold tracking-tight text-[#0b2545] sm:text-xl">
+              {['Αρναία', 'SKG', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'SKG', 'Αρναία'].map((city, i) => (
+                <span key={`${city}-${i}`} className="inline-flex items-center gap-2">
                   {i > 0 && (
-                    <span aria-hidden="true" className="inline-flex items-center gap-1">
+                    <span aria-hidden="true" className="inline-flex items-center gap-0.5">
                       <span className="h-1 w-1 rounded-full bg-cyan-400" />
-                      <span className="h-[2px] w-3 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500" />
+                      <span className="h-[2px] w-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500" />
                       <span className="h-1 w-1 rounded-full bg-sky-500" />
                     </span>
                   )}
@@ -373,7 +374,7 @@ export function RouteMap() {
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
-            Όλη η Διαδρομή (12)
+            Όλη η Διαδρομή ({MAP_STOPS.length})
           </button>
 
           {MAP_STOPS.map((stop) => {
