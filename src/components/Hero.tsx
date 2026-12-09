@@ -26,14 +26,22 @@ export function Hero() {
             </div>
 
             <h1 className="mt-4 text-4xl font-extrabold uppercase tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl lg:leading-[1.04]">
-              Άλπεις &amp;{' '}
               <span className="bg-gradient-to-r from-cyan-300 via-sky-200 to-white bg-clip-text text-transparent">
-                CERN 2027
-              </span>
+                CERN
+              </span>{' '}
+              &amp; Άλπεις 2027
             </h1>
 
-            <p className="mt-2.5 text-sm font-semibold tracking-wide text-slate-100 drop-shadow-xs sm:text-base">
+            <p className="mt-2.5 text-sm font-semibold tracking-wide text-cyan-100 drop-shadow-xs sm:text-base">
               Εκπαιδευτική Αποστολή Γυμνασίου Αρναίας
+            </p>
+
+            <p className="mt-4 rounded-2xl border border-white/15 bg-[#062133]/65 p-4 text-xs leading-relaxed text-slate-100 backdrop-blur-md sm:text-sm">
+              Στο <strong>CERN</strong> — το μεγαλύτερο κέντρο σωματιδιακής φυσικής στον κόσμο —
+              επιστήμονες από όλη τη Γη αναζητούν πώς δημιουργήθηκε το Σύμπαν. Μέσα από τον υπόγειο{' '}
+              <strong>Μεγάλο Επιταχυντή Αδρονίων (LHC)</strong> μήκους 27 χλμ., όπου ανακαλύφθηκε
+              το <strong>μποζόνιο Higgs</strong> (το περίφημο <em>«σωματίδιο του Θεού»</em>), οι
+              μαθητές μας θα γνωρίσουν από κοντά την αιχμή της σύγχρονης επιστήμης και τεχνολογίας.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">

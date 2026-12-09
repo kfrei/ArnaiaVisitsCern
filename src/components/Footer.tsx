@@ -12,7 +12,7 @@ export function Footer() {
 
           <div className="max-w-xl space-y-1.5 text-sm text-slate-600">
             <p className="font-bold text-[#0b2545]">
-              Εκπαιδευτική Επίσκεψη Γυμνασίου Αρναίας — Άλπεις &amp; CERN 2027
+              Εκπαιδευτική Επίσκεψη Γυμνασίου Αρναίας — CERN &amp; Άλπεις 2027
             </p>
             <p className="text-xs text-slate-500">
               Υπερήφανος Χορηγός: <strong>FLUOR</strong> · Διοργάνωση:{' '}

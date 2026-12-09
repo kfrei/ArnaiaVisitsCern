@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Atom, Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
+import { Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { href: '#gallery', label: 'Φωτογραφίες', icon: Camera },
@@ -14,14 +14,16 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="#top" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0b2545] text-sky-300 shadow-sm">
-            <Atom className="h-5 w-5" />
-          </span>
+          <img
+            src="/images/cern-logo.jpg"
+            alt="CERN Logo"
+            className="h-10 w-10 rounded-xl border border-slate-200 bg-white object-contain p-0.5 shadow-xs"
+          />
           <div className="leading-tight">
             <p className="text-sm font-extrabold tracking-tight text-[#0b2545]">
-              Arnaia <span className="text-sky-600">@</span> CERN
+              CERN &amp; Άλπεις <span className="text-sky-600">2027</span>
             </p>
-            <p className="text-[11px] font-medium text-slate-500">Γυμνάσιο Αρναίας · 2027</p>
+            <p className="text-[11px] font-medium text-slate-500">Γυμνάσιο Αρναίας</p>
           </div>
         </a>
 
