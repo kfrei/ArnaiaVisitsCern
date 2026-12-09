@@ -64,23 +64,23 @@ export function Hero() {
 
       {/* Frosted-glass stats strip */}
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/35 bg-white/55 text-[#062133] shadow-2xl shadow-black/20 backdrop-blur-lg lg:grid-cols-4">
+        <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/20 bg-[#062133]/40 text-white shadow-2xl shadow-black/30 backdrop-blur-lg lg:grid-cols-4">
           {STATS.map(({ Icon, value, label, sub }, i) => (
             <div
               key={label}
               className={`flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-7 sm:py-5 ${
-                i % 2 === 1 ? 'border-l border-slate-900/10' : ''
-              } ${i >= 2 ? 'border-t border-slate-900/10 lg:border-t-0' : ''} ${
-                i === 2 ? 'lg:border-l lg:border-slate-900/10' : ''
+                i % 2 === 1 ? 'border-l border-white/15' : ''
+              } ${i >= 2 ? 'border-t border-white/15 lg:border-t-0' : ''} ${
+                i === 2 ? 'lg:border-l lg:border-white/15' : ''
               }`}
             >
-              <Icon className="h-8 w-8 shrink-0 text-slate-800 stroke-[1.25] sm:h-10 sm:w-10" />
+              <Icon className="h-8 w-8 shrink-0 text-cyan-200/90 stroke-[1.25] sm:h-10 sm:w-10" />
               <div className="min-w-0">
-                <p className="text-2xl font-extrabold leading-none tracking-tight sm:text-3xl">
+                <p className="text-2xl font-extrabold leading-none tracking-tight text-white sm:text-3xl">
                   {value}
                 </p>
-                <p className="mt-1 text-xs font-semibold text-slate-800 sm:text-sm">{label}</p>
-                <p className="mt-0.5 hidden truncate text-[11px] font-medium text-slate-700 sm:block">
+                <p className="mt-1 text-xs font-semibold text-slate-100 sm:text-sm">{label}</p>
+                <p className="mt-0.5 hidden truncate text-[11px] font-medium text-slate-300/90 sm:block">
                   {sub}
                 </p>
               </div>
