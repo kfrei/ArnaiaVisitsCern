@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   APIProvider,
   AdvancedMarker,
@@ -22,19 +22,46 @@ import { DAY_COLORS, MAP_STOPS, type MapStop } from '../data/tripData';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
+function distKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const dLat = (b.lat - a.lat) * 111;
+  const dLng = (b.lng - a.lng) * 111 * Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
+  return Math.hypot(dLat, dLng);
+}
+
+function getZoomForLeg(km: number): number {
+  if (km > 180) return 8.2; // MXP -> Chamonix, CERN -> Milan
+  if (km > 60) return 9.4;  // Chamonix -> Annecy, Milan -> Bergamo
+  if (km > 15) return 10.6; // Annecy -> Saleve -> Geneva -> CERN
+  return 11.4;              // Short local hops
+}
+
+function latOffsetForZoom(zoom: number): number {
+  // Shift camera slightly south so the active pin stays nicely above the bottom HUD
+  return 0.08 * Math.pow(2, 10 - zoom);
+}
+
 interface RouteOverlayProps {
   selectedStop: MapStop | null;
   tourActive: boolean;
   tourIndex: number;
   travelPos: { lat: number; lng: number } | null;
+  travelZoom: number | null;
 }
 
-function RouteOverlay({ selectedStop, tourActive, tourIndex, travelPos }: RouteOverlayProps) {
+function RouteOverlay({
+  selectedStop,
+  tourActive,
+  tourIndex,
+  travelPos,
+  travelZoom,
+}: RouteOverlayProps) {
   const map = useMap();
   const mapsLib = useMapsLibrary('maps');
   const coreLib = useMapsLibrary('core');
+  const glowLineRef = useRef<google.maps.Polyline | null>(null);
+  const mainLineRef = useRef<google.maps.Polyline | null>(null);
 
-  // 1. Static full dashed route when viewing "Όλη η Διαδρομή" (not touring & no single stop)
+  // 1. Static full dashed route when viewing "Όλη η Διαδρομή"
   useEffect(() => {
     if (!map || !mapsLib || selectedStop || tourActive) return;
 
@@ -58,9 +85,40 @@ function RouteOverlay({ selectedStop, tourActive, tourIndex, travelPos }: RouteO
     };
   }, [map, mapsLib, selectedStop, tourActive]);
 
-  // 2. Progressive glowing route line during Animated Fly-Through Tour
+  // 2. Create progressive tour polylines ONCE while tourActive (no flicker!)
   useEffect(() => {
     if (!map || !mapsLib || !tourActive) return;
+
+    const glowLine = new mapsLib.Polyline({
+      path: [],
+      strokeColor: '#22d3ee',
+      strokeOpacity: 0.35,
+      strokeWeight: 10,
+      map,
+    });
+
+    const mainLine = new mapsLib.Polyline({
+      path: [],
+      strokeColor: '#0284c7',
+      strokeOpacity: 0.95,
+      strokeWeight: 4,
+      map,
+    });
+
+    glowLineRef.current = glowLine;
+    mainLineRef.current = mainLine;
+
+    return () => {
+      glowLine.setMap(null);
+      mainLine.setMap(null);
+      glowLineRef.current = null;
+      mainLineRef.current = null;
+    };
+  }, [map, mapsLib, tourActive]);
+
+  // 3. Update polyline path & smooth camera in place at 60fps
+  useEffect(() => {
+    if (!map || !tourActive) return;
 
     const visitedPath = MAP_STOPS.slice(0, tourIndex + 1).map((s) => ({
       lat: s.lat,
@@ -70,44 +128,29 @@ function RouteOverlay({ selectedStop, tourActive, tourIndex, travelPos }: RouteO
       visitedPath.push(travelPos);
     }
 
-    const glowLine = new mapsLib.Polyline({
-      path: visitedPath,
-      strokeColor: '#22d3ee',
-      strokeOpacity: 0.35,
-      strokeWeight: 10,
-      map,
-    });
+    glowLineRef.current?.setPath(visitedPath);
+    mainLineRef.current?.setPath(visitedPath);
 
-    const mainLine = new mapsLib.Polyline({
-      path: visitedPath,
-      strokeColor: '#0284c7',
-      strokeOpacity: 0.95,
-      strokeWeight: 4,
-      map,
-    });
-
-    return () => {
-      glowLine.setMap(null);
-      mainLine.setMap(null);
+    const z = travelZoom ?? 10.6;
+    const rawTarget = travelPos ?? {
+      lat: MAP_STOPS[tourIndex].lat,
+      lng: MAP_STOPS[tourIndex].lng,
     };
-  }, [map, mapsLib, tourActive, tourIndex, travelPos]);
 
-  // 3. Camera positioning: Fly-Through Tour vs Single Stop vs Full Route
+    const cameraCenter = {
+      lat: rawTarget.lat - latOffsetForZoom(z),
+      lng: rawTarget.lng,
+    };
+
+    // Use setCenter/setZoom directly during frame interpolation so Google Maps'
+    // internal pan queue never lags behind or overshoots the moving marker
+    map.setZoom(z);
+    map.setCenter(cameraCenter);
+  }, [map, tourActive, tourIndex, travelPos, travelZoom]);
+
+  // 4. Camera positioning when NOT touring (Single Stop vs Full Route)
   useEffect(() => {
-    if (!map || !coreLib) return;
-
-    if (tourActive) {
-      const target = travelPos ?? {
-        lat: MAP_STOPS[tourIndex].lat,
-        lng: MAP_STOPS[tourIndex].lng,
-      };
-      map.panTo(target);
-      const targetZoom = tourIndex === 0 || tourIndex === MAP_STOPS.length - 1 ? 9 : 11;
-      if ((map.getZoom() ?? 8) !== targetZoom) {
-        map.setZoom(targetZoom);
-      }
-      return;
-    }
+    if (!map || !coreLib || tourActive) return;
 
     if (selectedStop) {
       map.panTo({ lat: selectedStop.lat, lng: selectedStop.lng });
@@ -117,7 +160,7 @@ function RouteOverlay({ selectedStop, tourActive, tourIndex, travelPos }: RouteO
       MAP_STOPS.forEach((s) => bounds.extend({ lat: s.lat, lng: s.lng }));
       map.fitBounds(bounds, 48);
     }
-  }, [map, coreLib, selectedStop, tourActive, tourIndex, travelPos]);
+  }, [map, coreLib, selectedStop, tourActive]);
 
   return null;
 }
@@ -132,18 +175,18 @@ export function RouteMap() {
   const [tourPaused, setTourPaused] = useState(false);
   const [tourIndex, setTourIndex] = useState(0);
   const [travelPos, setTravelPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [travelZoom, setTravelZoom] = useState<number | null>(null);
 
   const selectedStop = useMemo(
     () => (selectedId === null ? null : MAP_STOPS.find((s) => s.id === selectedId) ?? null),
     [selectedId],
   );
 
-  // Smooth fly-through timer + interpolated segment animation
+  // Smooth fly-through loop with adaptive zoom based on leg distance
   useEffect(() => {
     if (!tourActive || tourPaused) return;
 
-    const pauseMs = 2400;
-    const travelMs = 1300;
+    const pauseMs = 2100;
     let rafId = 0;
 
     const timer = window.setTimeout(() => {
@@ -154,21 +197,37 @@ export function RouteMap() {
 
       const from = MAP_STOPS[tourIndex];
       const to = MAP_STOPS[tourIndex + 1];
+      const km = distKm(from, to);
+      // Longer legs travel slightly slower so the eye comfortably tracks the Alps crossing
+      const travelMs = km > 150 ? 2200 : km > 40 ? 1700 : 1250;
+      const startZoom = travelZoom ?? 10.6;
+      const midZoom = getZoomForLeg(km);
+      const endZoom = km > 150 ? 9.8 : 10.8;
+
       const start = performance.now();
 
       const animate = (now: number) => {
         const t = Math.min(1, (now - start) / travelMs);
-        // Smooth ease-in-out
-        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        // Smooth cubic ease-in-out
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
         setTravelPos({
           lat: from.lat + (to.lat - from.lat) * eased,
           lng: from.lng + (to.lng - from.lng) * eased,
         });
 
+        // Smooth parabolic zoom curve: pull out gently mid-flight, glide in on arrival
+        const zoomCurve =
+          t < 0.5
+            ? startZoom + (midZoom - startZoom) * (t * 2)
+            : midZoom + (endZoom - midZoom) * ((t - 0.5) * 2);
+        setTravelZoom(zoomCurve);
+
         if (t < 1) {
           rafId = requestAnimationFrame(animate);
         } else {
           setTravelPos(null);
+          setTravelZoom(endZoom);
           setTourIndex((i) => Math.min(MAP_STOPS.length - 1, i + 1));
         }
       };
@@ -187,6 +246,7 @@ export function RouteMap() {
     setInfoStop(null);
     setTourIndex(0);
     setTravelPos(null);
+    setTravelZoom(9.2);
     setTourPaused(false);
     setTourActive(true);
   };
@@ -195,10 +255,12 @@ export function RouteMap() {
     setTourActive(false);
     setTourPaused(false);
     setTravelPos(null);
+    setTravelZoom(null);
   };
 
   const stepTour = (delta: number) => {
     setTravelPos(null);
+    setTravelZoom(10.6);
     setTourIndex((i) => Math.max(0, Math.min(MAP_STOPS.length - 1, i + delta)));
   };
 
@@ -232,10 +294,7 @@ export function RouteMap() {
               {['Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο'].map((city, i) => (
                 <span key={`${city}-${i}`} className="inline-flex items-center gap-2.5">
                   {i > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex items-center gap-1"
-                    >
+                    <span aria-hidden="true" className="inline-flex items-center gap-1">
                       <span className="h-1 w-1 rounded-full bg-cyan-400" />
                       <span className="h-[2px] w-3 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500" />
                       <span className="h-1 w-1 rounded-full bg-sky-500" />
@@ -256,7 +315,6 @@ export function RouteMap() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Animated Route Video Play Button */}
             {!tourActive ? (
               <button
                 type="button"
@@ -369,6 +427,7 @@ export function RouteMap() {
                     tourActive={tourActive}
                     tourIndex={tourIndex}
                     travelPos={travelPos}
+                    travelZoom={travelZoom}
                   />
 
                   {visibleStops.map((stop) => {
@@ -404,7 +463,6 @@ export function RouteMap() {
                     );
                   })}
 
-                  {/* Moving glowing pulse marker while travelling between stops */}
                   {tourActive && travelPos && (
                     <AdvancedMarker position={travelPos} zIndex={900}>
                       <div className="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-400 shadow-lg ring-4 ring-cyan-300/60">
@@ -465,7 +523,6 @@ export function RouteMap() {
           {/* Floating Cinematic HUD during Animated Route Fly-Through */}
           {tourActive && (
             <div className="absolute inset-x-3 bottom-3 z-20 mx-auto max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-[#062133]/92 text-white shadow-2xl backdrop-blur-md">
-              {/* Progress Bar */}
               <div className="h-1 w-full bg-white/15">
                 <div
                   className="h-full bg-cyan-400 transition-all duration-500"
@@ -500,7 +557,6 @@ export function RouteMap() {
                   </p>
                 </div>
 
-                {/* Playback Controls */}
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
