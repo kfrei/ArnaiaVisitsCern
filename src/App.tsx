@@ -1,11 +1,9 @@
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { GallerySection } from './components/GallerySection';
 import { RouteMap } from './components/RouteMap';
 import { Itinerary } from './components/Itinerary';
 import { TicketsSection } from './components/TicketsSection';
-import { GallerySection } from './components/GallerySection';
-import { UsefulInfo } from './components/UsefulInfo';
-import { RoadmapPreview } from './components/RoadmapPreview';
 import { Footer } from './components/Footer';
 
 export function App() {
@@ -14,12 +12,10 @@ export function App() {
       <Navbar />
       <main>
         <Hero />
+        <GallerySection />
         <RouteMap />
         <Itinerary />
         <TicketsSection />
-        <GallerySection />
-        <UsefulInfo />
-        <RoadmapPreview />
       </main>
       <Footer />
     </div>

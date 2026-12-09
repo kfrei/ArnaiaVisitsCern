@@ -1,23 +1,21 @@
 import { useState } from 'react';
-import { Atom, Compass, CalendarDays, Ticket, Camera, Info, MapPin, Menu, X } from 'lucide-react';
+import { Atom, Camera, Compass, CalendarDays, Ticket, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { href: '#map', label: 'Χάρτης', icon: Compass },
+  { href: '#gallery', label: 'Φωτογραφίες', icon: Camera },
+  { href: '#map', label: 'Διαδρομή', icon: Compass },
   { href: '#itinerary', label: 'Πρόγραμμα', icon: CalendarDays },
   { href: '#tickets', label: 'Εισιτήρια', icon: Ticket },
-  { href: '#gallery', label: 'Εικόνες', icon: Camera },
-  { href: '#info', label: 'Χρήσιμα', icon: Info },
-  { href: '#roadmap', label: 'Roadmap', icon: MapPin },
 ];
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="#top" className="flex items-center gap-2.5 group">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0b2545] text-sky-300 shadow-sm transition-transform group-hover:scale-105">
+        <a href="#top" className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0b2545] text-sky-300 shadow-sm">
             <Atom className="h-5 w-5" />
           </span>
           <div className="leading-tight">
@@ -28,20 +26,18 @@ export function Navbar() {
           </div>
         </a>
 
-        {/* Desktop links */}
         <nav aria-label="Κύρια πλοήγηση" className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#0b2545]"
+              className="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0b2545]"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
@@ -53,7 +49,6 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Mobile slide-down menu */}
       {open && (
         <nav
           aria-label="Πλοήγηση κινητού"
@@ -65,7 +60,7 @@ export function Navbar() {
                 key={href}
                 href={href}
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 active:bg-sky-50 active:text-sky-700"
+                className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 active:bg-sky-50"
               >
                 <Icon className="h-4 w-4 text-sky-600" />
                 {label}
