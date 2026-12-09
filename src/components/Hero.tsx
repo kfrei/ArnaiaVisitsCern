@@ -1,110 +1,101 @@
-import { Calendar, Users, MapPin } from 'lucide-react';
+import { Calendar, ChevronDown, MapPin, Users } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 import { caps } from '../utils/text';
 
+const STATS = [
+  { Icon: Calendar, value: '5', label: 'Ημέρες', sub: '3 – 7 Απριλίου' },
+  { Icon: Users, value: '28', label: 'Μαθητές', sub: '+ 3 συνοδοί' },
+  { Icon: MapPin, value: '4', label: 'Πόλεις', sub: 'Γαλλία · Ελβετία · Ιταλία' },
+  { Icon: ClassicAtomIcon, value: '27 χλμ', label: 'LHC', sub: 'CERN · Τρίτη 6/4 · 14:00' },
+];
+
 export function Hero() {
-
   return (
-    <section id="top" className="relative bg-[#faf7f2] pb-12 sm:pb-16">
-      {/* Full-bleed Blended Alps + CERN Hero */}
-      <div className="relative flex min-h-[560px] items-center overflow-hidden bg-[#062133] pb-28 pt-12 text-white sm:min-h-[650px] sm:pb-32 sm:pt-16 lg:min-h-[720px]">
-        <div className="absolute inset-0">
-          <img
-            src="/images/hero-alps-cern.jpg?v=5"
-            alt="Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN"
-            fetchPriority="high"
-            className="h-full w-full object-cover object-[70%_55%] sm:object-center"
-          />
-          {/* Mobile: balanced vertical scrim for crisp legibility on narrow screens */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#062133]/80 via-[#062133]/50 to-[#062133]/85 sm:hidden" />
-          {/* Desktop: keep dark gradient concentrated on the left so right side (CERN Globe & Alps) shines brightly */}
-          <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#062133]/92 via-[#062133]/45 via-48% to-transparent" />
-          <div className="hidden sm:block absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#062133]/75 to-transparent" />
-        </div>
+    <section
+      id="top"
+      className="relative flex min-h-[680px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[760px] lg:min-h-[100svh]"
+    >
+      {/* Background artwork */}
+      <div className="absolute inset-0">
+        <img
+          src="/images/hero-alps-cern.jpg?v=5"
+          alt="Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN"
+          fetchPriority="high"
+          className="hero-kenburns h-full w-full object-cover object-[70%_55%] sm:object-center"
+        />
+        {/* Mobile scrim */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#062133]/80 via-[#062133]/45 to-[#062133]/85 sm:hidden" />
+        {/* Desktop: dark on the left, bright on the right */}
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-[#062133]/90 via-[#062133]/40 via-48% to-transparent sm:block" />
+        <div className="absolute inset-x-0 top-0 hidden h-32 bg-gradient-to-b from-[#062133]/60 to-transparent sm:block" />
+        <div className="absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-[#062133]/70 to-transparent sm:block" />
+      </div>
 
-        <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-lg lg:max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-[#062133]/65 px-3.5 py-1.5 text-xs font-bold text-cyan-200 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-cyan-300" />
-              3 – 7 Απριλίου 2027
-            </div>
-
-            <h1 className="mt-6 font-extrabold tracking-tight text-white drop-shadow-md sm:mt-8">
-              <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-white bg-clip-text text-5xl leading-none text-transparent sm:text-6xl lg:text-7xl">
-                CERN
-              </span>
-              <span className="mt-2 block text-4xl leading-tight sm:text-5xl lg:text-6xl">
-                {caps('& Άλπεις 2027')}
-              </span>
-            </h1>
-
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-100 drop-shadow-xs sm:mt-6 sm:text-base sm:leading-7">
-              Η εκπαιδευτική αποστολή του Γυμνασίου Αρναίας στην καρδιά της σύγχρονης φυσικής και
-              των Άλπεων.
-            </p>
-
-            <div className="mt-9 inline-flex items-center gap-3 border-t border-white/20 pt-5 sm:mt-11">
-              <span className="text-[11px] font-semibold tracking-[0.18em] text-cyan-200/85">
-                {caps('Υπερήφανος Χορηγός')}
-              </span>
-              <span className="h-4 w-px bg-white/25" aria-hidden="true" />
-              <span className="font-sans text-lg font-black italic tracking-wider text-white drop-shadow-xs sm:text-xl">
-                FLUOR<sup className="ml-0.5 text-[10px] font-semibold not-italic opacity-80">®</sup>
-              </span>
-            </div>
+      {/* Headline */}
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-8 pt-28 sm:px-6 sm:pt-32 lg:px-8">
+        <div className="max-w-xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+            3 – 7 Απριλίου 2027
           </div>
+
+          <h1 className="mt-6 font-extrabold tracking-tight text-white drop-shadow-md sm:mt-8">
+            <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-white bg-clip-text text-6xl leading-none text-transparent sm:text-7xl lg:text-8xl">
+              CERN
+            </span>
+            <span className="mt-2 block text-4xl leading-tight sm:text-5xl lg:text-6xl">
+              {caps('& Άλπεις 2027')}
+            </span>
+          </h1>
+
+          <p className="mt-5 max-w-md text-base leading-relaxed text-slate-100/90 drop-shadow-xs sm:mt-6 sm:text-lg">
+            Η εκπαιδευτική αποστολή του Γυμνασίου Αρναίας στην καρδιά της σύγχρονης φυσικής και
+            των Άλπεων.
+          </p>
+
+          <p className="mt-6 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-slate-300">
+            {caps('Υπερήφανος Χορηγός')}
+            <span className="h-3.5 w-px bg-white/30" aria-hidden="true" />
+            <span className="text-base font-black italic tracking-wider text-white">
+              FLUOR<sup className="ml-0.5 text-[9px] font-semibold not-italic opacity-80">®</sup>
+            </span>
+          </p>
         </div>
       </div>
 
-      {/* Floating White Summary Bar */}
-      <div className="relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 gap-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-900/10 sm:p-6 lg:grid-cols-4">
-          <div className="flex items-start gap-3.5">
-            <Calendar className="mt-0.5 h-9 w-9 shrink-0 text-slate-700 stroke-[1.25]" />
-            <div>
-              <p className="text-[11px] font-bold tracking-wider text-slate-400">
-                {caps('Ημερομηνίες')}
-              </p>
-              <p className="text-sm font-extrabold text-[#062133]">3 – 7 Απρ. 2027</p>
-              <p className="text-[11px] text-slate-500">5 ημέρες · 4 βράδια</p>
+      {/* Frosted-glass stats strip */}
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/40 bg-white/75 text-[#062133] shadow-2xl shadow-black/20 backdrop-blur-xl lg:grid-cols-4">
+          {STATS.map(({ Icon, value, label, sub }, i) => (
+            <div
+              key={label}
+              className={`flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-7 sm:py-5 ${
+                i % 2 === 1 ? 'border-l border-slate-900/10' : ''
+              } ${i >= 2 ? 'border-t border-slate-900/10 lg:border-t-0' : ''} ${
+                i === 2 ? 'lg:border-l lg:border-slate-900/10' : ''
+              }`}
+            >
+              <Icon className="h-8 w-8 shrink-0 text-slate-700 stroke-[1.25] sm:h-10 sm:w-10" />
+              <div className="min-w-0">
+                <p className="text-2xl font-extrabold leading-none tracking-tight sm:text-3xl">
+                  {value}
+                </p>
+                <p className="mt-1 text-xs font-semibold text-slate-700 sm:text-sm">{label}</p>
+                <p className="mt-0.5 hidden truncate text-[11px] text-slate-500 sm:block">{sub}</p>
+              </div>
             </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
-            <Users className="mt-0.5 h-9 w-9 shrink-0 text-slate-700 stroke-[1.25]" />
-            <div>
-              <p className="text-[11px] font-bold tracking-wider text-slate-400">
-                {caps('Αποστολή')}
-              </p>
-              <p className="text-sm font-extrabold text-[#062133]">28 μαθητές · 3 συνοδοί</p>
-              <p className="text-[11px] text-slate-500">Γυμνάσιο Αρναίας</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
-            <MapPin className="mt-0.5 h-9 w-9 shrink-0 text-slate-700 stroke-[1.25]" />
-            <div>
-              <p className="text-[11px] font-bold tracking-wider text-slate-400">
-                {caps('Πόλεις')}
-              </p>
-              <p className="text-sm font-extrabold text-[#062133]">
-                Chamonix · Annecy · Γενεύη · Μιλάνο
-              </p>
-              <p className="text-[11px] text-slate-500">Γαλλία · Ελβετία · Ιταλία</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
-            <ClassicAtomIcon className="mt-0.5 h-9 w-9 shrink-0 text-slate-700" />
-            <div>
-              <p className="text-[11px] font-bold tracking-wider text-slate-400">
-                CERN GATEWAY
-              </p>
-              <p className="text-sm font-extrabold text-[#062133]">Τρίτη 6/4 · 14:00</p>
-              <p className="text-[11px] text-slate-500">Lab A &amp; Exhibition</p>
-            </div>
-          </div>
+          ))}
         </div>
+      </div>
+
+      {/* Scroll indicator */}
+      <div className="relative flex justify-center pb-6 pt-5 sm:pb-8">
+        <a
+          href="#cern"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md transition hover:bg-white/20"
+        >
+          Συνέχεια
+          <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+        </a>
       </div>
     </section>
   );

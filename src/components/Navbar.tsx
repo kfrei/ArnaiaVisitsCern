@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 
@@ -11,21 +11,51 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Transparent glass over the hero; solid white once the page scrolls (or menu opens)
+  const solid = scrolled || open;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
+        solid
+          ? 'border-slate-200/80 bg-white/90 backdrop-blur-md'
+          : 'border-white/10 bg-[#062133]/20 backdrop-blur-md'
+      }`}
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-2.5">
           <img
             src="/images/cern-logo.png"
             alt="CERN Logo"
-            className="h-10 w-auto object-contain"
+            className={`h-10 w-auto object-contain transition duration-300 ${
+              solid ? '' : 'brightness-0 invert'
+            }`}
           />
           <div className="leading-tight">
-            <p className="text-sm font-extrabold tracking-tight text-[#0b2545]">
-              CERN &amp; Άλπεις <span className="text-sky-600">2027</span>
+            <p
+              className={`text-sm font-extrabold tracking-tight transition-colors ${
+                solid ? 'text-[#0b2545]' : 'text-white'
+              }`}
+            >
+              CERN &amp; Άλπεις{' '}
+              <span className={solid ? 'text-sky-600' : 'text-cyan-300'}>2027</span>
             </p>
-            <p className="text-[11px] font-medium text-slate-500">Γυμνάσιο Αρναίας</p>
+            <p
+              className={`text-[11px] font-medium transition-colors ${
+                solid ? 'text-slate-500' : 'text-slate-300'
+              }`}
+            >
+              Γυμνάσιο Αρναίας
+            </p>
           </div>
         </a>
 
@@ -34,7 +64,11 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0b2545]"
+              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+                solid
+                  ? 'text-slate-600 hover:bg-slate-100 hover:text-[#0b2545]'
+                  : 'text-white/90 hover:bg-white/10 hover:text-white'
+              }`}
             >
               {link.label}
             </a>
@@ -46,7 +80,11 @@ export function Navbar() {
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           aria-label="Άνοιγμα μενού"
-          className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+          className={`inline-flex items-center justify-center rounded-xl border p-2 md:hidden ${
+            solid
+              ? 'border-slate-200 text-slate-700 hover:bg-slate-100'
+              : 'border-white/25 text-white hover:bg-white/10'
+          }`}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>

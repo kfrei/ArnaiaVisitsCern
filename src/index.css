@@ -57,6 +57,25 @@ dialog[open]::backdrop {
 }
 
 /* Scroll-reveal */
+/* Slow Ken Burns drift on the hero artwork */
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+.hero-kenburns {
+  animation: kenburns 24s ease-out forwards;
+  transform-origin: 70% 60%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-kenburns {
+    animation: none;
+  }
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(18px);
