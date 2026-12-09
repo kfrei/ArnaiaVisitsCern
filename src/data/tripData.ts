@@ -129,7 +129,7 @@ export const MAP_STOPS: MapStop[] = [
     dayLabel: 'Σάβ. 3/4 · 1η Διανυκτέρευση',
     lat: 45.9237,
     lng: 6.8694,
-    routeInfo: '235 χλμ. από MXP (~3–3,5 ώρες)',
+    routeInfo: '235 χλμ. από MXP (~3,5 ώρες)',
     altitude: '1.035 μ.',
     image: '/images/places/chamonix-2.jpg',
   },
@@ -416,7 +416,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     color: DAY_COLORS[1],
     items: [
       { time: 'Πτήση', title: 'Θεσσαλονίκη (SKG) ➔ Μιλάνο Μαλπένσα (MXP) με Aegean' },
-      { time: '~3–3,5 ώρ.', title: 'Πούλμαν προς Chamonix (σήραγγα Mont Blanc)' },
+      { time: '~3,5 ώρ.', title: 'Οδική μετάβαση προς Chamonix (σήραγγα Mont Blanc)' },
       { time: 'Απόγευμα', title: 'Τακτοποίηση & βόλτα στο κέντρο του Chamonix' },
     ],
   },
