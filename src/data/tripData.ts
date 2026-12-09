@@ -307,7 +307,7 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
       { src: '/images/places/menthon.jpg', caption: 'Château de Menthon-Saint-Bernard' },
       { src: '/images/places/menthon-2.jpg', caption: 'Το μεσαιωνικό κάστρο πάνω από τη λίμνη' },
       { src: '/images/places/forclaz.jpg', caption: 'Αλεξίπτωτα πλαγιάς στο Col de la Forclaz (1.150 μ.)' },
-      { src: '/images/places/forclaz-2.jpg', caption: 'Πανοραμική θέα της Λίμνης Annecy από το πέρασμα' },
+      { src: '/images/places/menthon-3.jpg', caption: 'Το κάστρο Menthon κάτω από τις κορυφές των Άλπεων' },
     ],
   },
   {
