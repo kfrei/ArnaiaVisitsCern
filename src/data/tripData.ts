@@ -92,7 +92,7 @@ export const MAP_STOPS: MapStop[] = [
     lng: 8.7255,
     routeInfo: 'Άφιξη από Θεσσαλονίκη (Aegean)',
     altitude: '234 μ.',
-    image: '/images/places/chamonix.jpg',
+    image: '/images/places/malpensa-mxp.jpg',
   },
   {
     id: 2,
@@ -223,7 +223,7 @@ export const MAP_STOPS: MapStop[] = [
     lng: 9.1824,
     routeInfo: '337 χλμ. από CERN (~4,5–5 ώρες)',
     altitude: '120 μ.',
-    image: '/images/places/geneva.jpg',
+    image: '/images/places/milan.jpg',
   },
   {
     id: 12,
@@ -236,7 +236,7 @@ export const MAP_STOPS: MapStop[] = [
     lng: 9.7074,
     routeInfo: '58 χλμ. από Μιλάνο · Πτήση Ryanair ➔ SKG',
     altitude: '238 μ.',
-    image: '/images/places/chamonix.jpg',
+    image: '/images/places/bergamo-bgy.jpg',
   },
 ];
 
