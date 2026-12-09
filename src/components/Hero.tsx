@@ -13,7 +13,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[540px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[580px] lg:min-h-[640px] xl:min-h-[700px]"
+      className="relative flex min-h-[520px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[550px] lg:min-h-[580px] xl:min-h-[640px]"
     >
       {/* Background artwork */}
       <div className="absolute inset-0">
