@@ -267,7 +267,7 @@ export const MAP_STOPS: MapStop[] = [
   {
     id: 15,
     label: '15',
-    shortName: 'SKG (Επιστρ.)',
+    shortName: 'Θεσσαλονίκη (Επιστρ.)',
     title: 'Αεροδρόμιο Μακεδονία (SKG) — Άφιξη',
     day: 5,
     dayLabel: 'Τετ. 7/4',

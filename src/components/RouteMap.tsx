@@ -838,7 +838,7 @@ export function RouteMap() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">{caps('Η διαδρομή')}</p>
         <h2 className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
-          {['Αρναία', 'SKG', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'SKG', 'Αρναία'].map(
+          {['Αρναία', 'Θεσσαλονίκη', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'Θεσσαλονίκη', 'Αρναία'].map(
             (city, i) => (
               <span key={`${city}-${i}`} className="inline-flex items-center gap-2">
                 {i > 0 && (
