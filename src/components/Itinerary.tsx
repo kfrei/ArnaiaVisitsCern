@@ -10,7 +10,7 @@ const DAY_IMAGES: Record<number, string> = {
   2: '/images/places/ice-cave-2.jpg',
   3: '/images/places/gorges-du-fier.jpg',
   4: '/images/places/cern-globe-sculpture.jpg',
-  5: '/images/places/milan.jpg',
+  5: '/images/places/arnaia.jpg',
 };
 
 const SHORT_WEEKDAY: Record<string, string> = {
