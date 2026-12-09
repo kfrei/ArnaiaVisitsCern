@@ -15,9 +15,9 @@ export function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="#top" className="flex items-center gap-2.5">
           <img
-            src="/images/cern-logo.jpg"
+            src="/images/cern-logo.png"
             alt="CERN Logo"
-            className="h-10 w-10 rounded-xl border border-slate-200 bg-white object-contain p-0.5 shadow-xs"
+            className="h-10 w-auto object-contain"
           />
           <div className="leading-tight">
             <p className="text-sm font-extrabold tracking-tight text-[#0b2545]">
