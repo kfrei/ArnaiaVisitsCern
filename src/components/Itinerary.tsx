@@ -26,11 +26,11 @@ export function Itinerary() {
         <button
           type="button"
           onClick={() => agendaDialogRef.current?.showModal()}
-          className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700 sm:self-end"
+          className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#d6c7ae] bg-[#f3ece0] px-4 py-2 text-xs font-bold text-[#4a3f32] shadow-2xs transition hover:bg-[#eadfcd] sm:self-end"
         >
-          <Atom className="h-4 w-4" />
+          <Atom className="h-4.5 w-4.5 text-sky-500" />
           CERN Agenda (6/4 · 14:00)
-          <ZoomIn className="h-3.5 w-3.5" />
+          <ZoomIn className="h-4 w-4 text-sky-500" />
         </button>
       </div>
 
@@ -58,10 +58,10 @@ export function Itinerary() {
         <button
           type="button"
           onClick={() => setSelectedDay(0)}
-          className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+          className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
             selectedDay === 0
-              ? 'bg-[#0b2545] text-white'
-              : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              ? 'border-[#c8b698] bg-[#f3ece0] text-[#4a3f32] shadow-2xs'
+              : 'border-slate-200 bg-white text-slate-700 hover:bg-[#faf6ef]'
           }`}
         >
           Όλες (5)
@@ -71,12 +71,11 @@ export function Itinerary() {
             key={d.day}
             type="button"
             onClick={() => setSelectedDay(d.day)}
-            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+            className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
               selectedDay === d.day
-                ? 'text-white shadow-sm'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                ? 'border-[#c8b698] bg-[#f3ece0] text-[#4a3f32] shadow-2xs'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-[#faf6ef]'
             }`}
-            style={selectedDay === d.day ? { backgroundColor: d.color } : undefined}
           >
             Ημ. {d.day} · {d.date.split(' ')[0]}/4
           </button>
@@ -92,10 +91,7 @@ export function Itinerary() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-3">
               <div className="flex items-center gap-3">
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold text-white"
-                  style={{ backgroundColor: day.color }}
-                >
+                <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d6c7ae] bg-[#f3ece0] text-xs font-extrabold text-[#4a3f32]">
                   Ημ.{day.day}
                 </span>
                 <div>
@@ -105,7 +101,7 @@ export function Itinerary() {
                   <h3 className="text-base font-extrabold text-[#0b2545]">{day.title}</h3>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3d7c3] bg-[#faf6ef] px-3 py-1 text-xs font-semibold text-[#4a3f32]">
                 <BedDouble className="h-4 w-4 text-sky-500" />
                 {day.overnight}
               </span>
@@ -117,7 +113,7 @@ export function Itinerary() {
                   key={idx}
                   className={`flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:gap-4 ${
                     item.isHighlight
-                      ? '-mx-4 border-l-4 border-rose-500 bg-rose-50/80 px-4'
+                      ? '-mx-4 border-l-4 border-[#b59f7d] bg-[#f7f1e6] px-4'
                       : ''
                   }`}
                 >

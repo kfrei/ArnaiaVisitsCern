@@ -304,7 +304,7 @@ export function RouteMap() {
                   <span
                     className={
                       city === 'CERN'
-                        ? 'rounded-lg bg-rose-50 px-2 py-0.5 text-rose-600 ring-1 ring-rose-200'
+                        ? 'rounded-lg bg-[#f3ece0] px-2.5 py-0.5 text-[#4a3f32] ring-1 ring-[#d6c7ae]'
                         : ''
                     }
                   >
@@ -370,8 +370,8 @@ export function RouteMap() {
             onClick={() => handleSelectPlace(null)}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition ${
               selectedId === null && !tourActive
-                ? 'border-[#0b2545] bg-[#0b2545] text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-[#c8b698] bg-[#f3ece0] text-[#4a3f32] shadow-2xs'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-[#faf6ef]'
             }`}
           >
             Όλη η Διαδρομή ({MAP_STOPS.length})
@@ -386,16 +386,16 @@ export function RouteMap() {
                 onClick={() => handleSelectPlace(stop.id)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition ${
                   isActive
-                    ? 'border-transparent text-white shadow-sm'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#c8b698] bg-[#f3ece0] text-[#4a3f32] shadow-2xs'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-[#faf6ef]'
                 }`}
-                style={isActive ? { backgroundColor: DAY_COLORS[stop.day] } : undefined}
               >
                 <span
-                  className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-extrabold ${
-                    isActive ? 'bg-white/25 text-white' : 'text-white'
+                  className={`flex h-4.5 w-4.5 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                    isActive
+                      ? 'bg-[#6f5e49] text-white'
+                      : 'bg-[#f3ece0] text-[#4a3f32]'
                   }`}
-                  style={!isActive ? { backgroundColor: DAY_COLORS[stop.day] } : undefined}
                 >
                   {stop.label}
                 </span>

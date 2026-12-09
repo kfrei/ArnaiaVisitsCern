@@ -7,7 +7,7 @@ export function Footer() {
             src="/images/gymnasio-arnaias.png"
             alt="Γυμνάσιο Αρναίας"
             loading="lazy"
-            className="h-20 w-auto max-w-full object-contain sm:h-24"
+            className="h-36 w-auto max-w-full object-contain sm:h-48 lg:h-56"
           />
 
           <div className="max-w-xl space-y-1.5 text-sm text-slate-600">
