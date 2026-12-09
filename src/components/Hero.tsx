@@ -13,7 +13,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[520px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[550px] lg:min-h-[580px] xl:min-h-[640px]"
+      className="relative flex min-h-[640px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[760px] lg:min-h-[820px] xl:min-h-[890px]"
     >
       {/* Background artwork */}
       <div className="absolute inset-0">
@@ -32,7 +32,7 @@ export function Hero() {
       </div>
 
       {/* Headline */}
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-6 pt-22 sm:px-6 sm:pt-24 lg:px-8">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-8 pt-26 sm:px-6 sm:pt-32 lg:px-8">
         <div className="max-w-xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
             3 – 7 Απριλίου 2027
