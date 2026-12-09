@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Mountain, X, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Mountain, Play, X, ZoomIn } from 'lucide-react';
 import { GALLERY_GROUPS, type GalleryGroup } from '../data/tripData';
 
 export function GallerySection() {
   const [lightbox, setLightbox] = useState<{ group: GalleryGroup; index: number } | null>(null);
+  const [activeVideo, setActiveVideo] = useState<GalleryGroup | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const videoDialogRef = useRef<HTMLDialogElement | null>(null);
 
   const openLightbox = (group: GalleryGroup, startIndex: number) => {
     setLightbox({ group, index: startIndex });
     dialogRef.current?.showModal();
+  };
+
+  const openVideo = (group: GalleryGroup) => {
+    setActiveVideo(group);
+    videoDialogRef.current?.showModal();
   };
 
   const stepLightbox = (delta: number) => {
@@ -19,7 +26,6 @@ export function GallerySection() {
     });
   };
 
-  // Keyboard arrows inside lightbox
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
@@ -50,7 +56,7 @@ export function GallerySection() {
         </div>
       </div>
 
-      {/* Alternating Full-Width Destination Zones (HASI-inspired rhythm) */}
+      {/* Alternating Full-Width Destination Zones */}
       <div>
         {GALLERY_GROUPS.map((group, zoneIdx) => {
           const isDark = Boolean(group.highlight);
@@ -70,7 +76,7 @@ export function GallerySection() {
               }`}
             >
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                {/* Zone Header */}
+                {/* Zone Header + YouTube Video Button */}
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -101,13 +107,18 @@ export function GallerySection() {
                     </h2>
                   </div>
 
-                  <span
-                    className={`text-xs font-semibold ${
-                      isDark ? 'text-cyan-200/80' : 'text-slate-400'
+                  <button
+                    type="button"
+                    onClick={() => openVideo(group)}
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold shadow-sm transition active:scale-95 ${
+                      isDark
+                        ? 'bg-cyan-400 text-[#062133] hover:bg-cyan-300'
+                        : 'bg-[#062133] text-white hover:bg-[#0b3350]'
                     }`}
                   >
-                    {group.photos.length} φωτογραφίες · πάτησε για zoom
-                  </span>
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    Δες Βίντεο
+                  </button>
                 </div>
 
                 {/* 3 or 4 Photo Cards with Hover & Click Zoom Animation */}
@@ -127,8 +138,8 @@ export function GallerySection() {
                         isFour ? 'aspect-[4/5] sm:aspect-[4/4.6]' : 'aspect-[4/3]'
                       } ${
                         isDark
-                          ? 'ring-1 ring-white/15 bg-slate-900'
-                          : 'ring-1 ring-slate-200/80 bg-slate-200'
+                          ? 'bg-slate-900 ring-1 ring-white/15'
+                          : 'bg-slate-200 ring-1 ring-slate-200/80'
                       }`}
                     >
                       <img
@@ -139,15 +150,12 @@ export function GallerySection() {
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                       />
 
-                      {/* Subtle dark gradient at bottom */}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#062133]/85 via-[#062133]/15 to-transparent transition-opacity duration-300 group-hover:from-[#062133]/75" />
 
-                      {/* Zoom pill on hover */}
                       <span className="absolute right-2.5 top-2.5 flex h-8 w-8 scale-90 items-center justify-center rounded-full bg-white/90 text-[#062133] opacity-0 shadow-md backdrop-blur-xs transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
                         <ZoomIn className="h-4 w-4" />
                       </span>
 
-                      {/* Caption overlay */}
                       <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5">
                         <p className="text-xs font-bold leading-snug text-white drop-shadow-xs sm:text-sm">
                           {photo.caption}
@@ -162,7 +170,7 @@ export function GallerySection() {
         })}
       </div>
 
-      {/* Animated Click-Zoom Fullscreen Lightbox */}
+      {/* Animated Click-Zoom Photo Lightbox */}
       <dialog
         ref={dialogRef}
         onClose={() => setLightbox(null)}
@@ -195,7 +203,7 @@ export function GallerySection() {
                 key={activePhoto.src}
                 src={activePhoto.src}
                 alt={activePhoto.caption}
-                className="max-h-[68vh] w-full object-contain animate-[lightboxZoomIn_0.25s_ease-out]"
+                className="max-h-[68vh] w-full animate-[lightboxZoomIn_0.25s_ease-out] object-contain"
               />
               {lightbox.group.photos.length > 1 && (
                 <>
@@ -229,7 +237,7 @@ export function GallerySection() {
                     onClick={() => setLightbox({ ...lightbox, index: i })}
                     className={`h-11 w-16 overflow-hidden rounded-lg border-2 transition ${
                       i === lightbox.index
-                        ? 'border-cyan-400 scale-105 opacity-100'
+                        ? 'scale-105 border-cyan-400 opacity-100'
                         : 'border-transparent opacity-55 hover:opacity-100'
                     }`}
                   >
@@ -237,6 +245,47 @@ export function GallerySection() {
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+        )}
+      </dialog>
+
+      {/* Lazy-Loaded YouTube Video Modal */}
+      <dialog
+        ref={videoDialogRef}
+        onClose={() => setActiveVideo(null)}
+        onClick={(e) => {
+          if (e.target === videoDialogRef.current) videoDialogRef.current.close();
+        }}
+        className="m-auto w-[94vw] max-w-4xl overflow-hidden rounded-3xl bg-[#062133] p-0 text-white shadow-2xl ring-1 ring-white/15"
+      >
+        {activeVideo && (
+          <div>
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                  {activeVideo.day} · YouTube
+                </p>
+                <h3 className="text-base font-extrabold text-white">{activeVideo.videoTitle}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => videoDialogRef.current?.close()}
+                aria-label="Κλείσιμο βίντεο"
+                className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="aspect-video w-full bg-black">
+              <iframe
+                key={activeVideo.youtubeId}
+                src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
+                title={activeVideo.videoTitle}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
             </div>
           </div>
         )}

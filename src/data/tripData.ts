@@ -58,6 +58,8 @@ export interface GalleryGroup {
   location: string;
   day: string;
   highlight?: boolean;
+  youtubeId: string;
+  videoTitle: string;
   photos: PhotoSlide[];
 }
 
@@ -244,6 +246,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     title: 'Chamonix & Mont Blanc',
     location: '1.035 μ. · Άλπεις',
     day: 'Ημέρα 1',
+    youtubeId: 'q6qdgEdgCYY',
+    videoTitle: 'Chamonix-Mont-Blanc 4K Drone',
     photos: [
       { src: '/images/places/chamonix.jpg', caption: 'Πανοραμική θέα Mont Blanc' },
       { src: '/images/places/chamonix-2.jpg', caption: 'Ανατολή στο αλπικό χωριό Chamonix' },
@@ -256,6 +260,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     location: '1.913 μ. · Montenvers',
     day: 'Ημέρα 2',
     highlight: true,
+    youtubeId: 'mJwb2OZZ-M8',
+    videoTitle: 'Κόκκινο τρενάκι Montenvers & Mer de Glace',
     photos: [
       { src: '/images/places/ice-cave-2.jpg', caption: 'Εσωτερικό της Παγοσπηλιάς (Grotte de Glace)' },
       { src: '/images/places/montenvers-3.jpg', caption: 'Το κόκκινο οδοντωτό τρενάκι Montenvers' },
@@ -268,6 +274,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     title: 'Annecy — Κανάλια & Λίμνη',
     location: '450 μ. · Άνω Σαβοΐα',
     day: 'Ημέρα 2 & 3',
+    youtubeId: 'EP0ds51ohIg',
+    videoTitle: 'Annecy — Παλιά Πόλη & Λίμνη (4K)',
     photos: [
       { src: '/images/places/annecy.jpg', caption: 'Palais de l\'Île στην Παλιά Πόλη' },
       { src: '/images/places/annecy-2.jpg', caption: 'Η τιρκουάζ Λίμνη Annecy & τα βουνά' },
@@ -280,6 +288,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     title: 'Φαράγγι Gorges du Fier',
     location: '420 μ. · Lovagny',
     day: 'Ημέρα 3',
+    youtubeId: 'fNIlpfjdUFE',
+    videoTitle: 'Πεζοπορία στο φαράγγι Gorges du Fier',
     photos: [
       { src: '/images/places/gorges-du-fier.jpg', caption: 'Η κρεμαστή εξέδρα 25 μ. πάνω από το νερό' },
       { src: '/images/places/gorges-2.jpg', caption: 'Τα στενά τοιχώματα του φαραγγιού' },
@@ -291,6 +301,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     title: 'Κάστρο Menthon & Col de la Forclaz',
     location: '560 – 1.150 μ. · Λίμνη Annecy',
     day: 'Ημέρα 3',
+    youtubeId: '1sxK-gFiaRc',
+    videoTitle: 'Col de la Forclaz & Château de Menthon',
     photos: [
       { src: '/images/places/menthon.jpg', caption: 'Château de Menthon-Saint-Bernard' },
       { src: '/images/places/menthon-2.jpg', caption: 'Το μεσαιωνικό κάστρο πάνω από τη λίμνη' },
@@ -304,6 +316,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     location: '1.100 μ. · Μπαλκόνι Γενεύης',
     day: 'Ημέρα 4',
     highlight: true,
+    youtubeId: 'JftX9pi6H-8',
+    videoTitle: 'Ανάβαση με το Téléphérique du Salève',
     photos: [
       { src: '/images/places/saleve-3.jpg', caption: 'Θέα στη Γενεύη & το Jet d\'Eau από το Salève' },
       { src: '/images/places/saleve-2.jpg', caption: 'Η καμπίνα του Téléphérique du Salève' },
@@ -316,6 +330,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     title: 'Γενεύη — Jet d\'Eau & ΟΗΕ',
     location: '375 μ. · Ελβετία',
     day: 'Ημέρα 4',
+    youtubeId: 'bS2B2zox-ug',
+    videoTitle: 'Γενεύη — Jet d\'Eau & κέντρο (4K)',
     photos: [
       { src: '/images/places/geneva.jpg', caption: 'Το εμβληματικό σιντριβάνι Jet d\'Eau (140 μ.)' },
       { src: '/images/places/geneva-2.jpg', caption: 'Broken Chair στην Πλατεία των Εθνών (ΟΗΕ)' },
@@ -328,6 +344,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     location: '430 μ. · Γενεύη',
     day: 'Ημέρα 4 · 14:00–15:30',
     highlight: true,
+    youtubeId: 'XS4HfD2jkkU',
+    videoTitle: 'CERN Science Gateway (Επίσημο βίντεο CERN)',
     photos: [
       { src: '/images/places/cern-globe-sculpture.jpg', caption: 'Το γλυπτό «Wandering the Immeasurable» & η Σφαίρα του CERN' },
       { src: '/images/places/cern-cms-detector.jpg', caption: 'Ο ανιχνευτής CMS στον Μεγάλο Επιταχυντή Αδρονίων (LHC)' },
