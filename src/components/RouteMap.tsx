@@ -1,626 +1,868 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   APIProvider,
   AdvancedMarker,
-  InfoWindow,
+  AdvancedMarkerAnchorPoint,
   Map as GoogleMap,
   useMap,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 import {
-  Compass,
-  Layers,
+  Bus,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
-  Play,
-  Pause,
-  Square,
-  SkipBack,
-  SkipForward,
+  Layers,
   Mountain,
+  Pause,
+  Play,
+  Plane,
+  RotateCcw,
+  X,
 } from 'lucide-react';
+import { ClassicAtomIcon } from './icons';
 import { caps } from '../utils/text';
-import { DAY_COLORS, MAP_STOPS, type MapStop } from '../data/tripData';
+import { ITINERARY_DAYS, MAP_STOPS, type MapStop } from '../data/tripData';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
-function distKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+type LatLng = { lat: number; lng: number };
+
+const LAST = MAP_STOPS.length - 1;
+// Return-trip duplicates (SKG & Arnaia) are hidden unless active, to keep the map clean
+const RETURN_DUPLICATE_IDS = new Set([15, 16]);
+
+const SHORT_WEEKDAY: Record<string, string> = {
+  Σάββατο: 'Σάβ',
+  Κυριακή: 'Κυρ',
+  Δευτέρα: 'Δευ',
+  Τρίτη: 'Τρί',
+  Τετάρτη: 'Τετ',
+};
+
+// ---------- Geometry helpers ----------
+
+function distKm(a: LatLng, b: LatLng) {
   const dLat = (b.lat - a.lat) * 111;
   const dLng = (b.lng - a.lng) * 111 * Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
   return Math.hypot(dLat, dLng);
 }
 
-function getSteadyZoomForLeg(km: number): number {
-  if (km > 500) return 6;  // International flights: Greece <-> Italy (wide European view)
-  if (km > 120) return 8;  // Milan <-> Chamonix, CERN <-> Milan (full Alpine view)
-  return 9;                // Local Alpine & Geneva stops (comfortable regional view)
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeInOut = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+
+/** Straight road legs; curved great-arc-like legs for flights. */
+function buildPoints(a: LatLng, b: LatLng, flight: boolean): LatLng[] {
+  const pts: LatLng[] = [];
+  if (!flight) {
+    const n = 24;
+    for (let i = 0; i <= n; i++) {
+      pts.push({ lat: lerp(a.lat, b.lat, i / n), lng: lerp(a.lng, b.lng, i / n) });
+    }
+    return pts;
+  }
+  const n = 72;
+  const kx = Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
+  const ax = a.lng * kx;
+  const bx = b.lng * kx;
+  const dx = bx - ax;
+  const dy = b.lat - a.lat;
+  const cx = (ax + bx) / 2 - dy * 0.22;
+  const cy = (a.lat + b.lat) / 2 + dx * 0.22;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const x = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * cx + t * t * bx;
+    const y = (1 - t) * (1 - t) * a.lat + 2 * (1 - t) * t * cy + t * t * b.lat;
+    pts.push({ lat: y, lng: x / kx });
+  }
+  return pts;
 }
 
-function latOffsetForZoom(zoom: number): number {
-  // Shift camera slightly south so the active pin sits comfortably above the bottom HUD
-  return 0.14 * Math.pow(2, 9 - zoom);
+interface Segment {
+  km: number;
+  flight: boolean;
+  pts: LatLng[];
 }
 
-interface RouteOverlayProps {
-  selectedStop: MapStop | null;
-  tourActive: boolean;
-  tourIndex: number;
-  travelPos: { lat: number; lng: number } | null;
-  travelZoom: number | null;
+const SEGMENTS: Segment[] = MAP_STOPS.slice(0, -1).map((a, i) => {
+  const b = MAP_STOPS[i + 1];
+  const km = distKm(a, b);
+  const flight = km > 500;
+  return { km, flight, pts: buildPoints(a, b, flight) };
+});
+
+function pointAt(seg: number, t: number): LatLng {
+  const pts = SEGMENTS[seg].pts;
+  const f = Math.max(0, Math.min(1, t)) * (pts.length - 1);
+  const i = Math.min(Math.floor(f), pts.length - 2);
+  const local = f - i;
+  return {
+    lat: lerp(pts[i].lat, pts[i + 1].lat, local),
+    lng: lerp(pts[i].lng, pts[i + 1].lng, local),
+  };
 }
 
-function RouteOverlay({
-  selectedStop,
-  tourActive,
-  tourIndex,
-  travelPos,
-  travelZoom,
-}: RouteOverlayProps) {
+function partialPath(seg: number, t: number): LatLng[] {
+  const pts = SEGMENTS[seg].pts;
+  if (t <= 0) return [pts[0]];
+  if (t >= 1) return pts;
+  const f = t * (pts.length - 1);
+  const i = Math.floor(f);
+  return [...pts.slice(0, i + 1), pointAt(seg, t)];
+}
+
+function bearingAt(seg: number, t: number, reverse: boolean): number {
+  const a = pointAt(seg, Math.max(0, t - 0.01));
+  const b = pointAt(seg, Math.min(1, t + 0.01));
+  const deg =
+    (Math.atan2((b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180), b.lat - a.lat) * 180) /
+    Math.PI;
+  return reverse ? deg + 180 : deg;
+}
+
+function stopZoom(s: MapStop): number {
+  const wide = s.title.includes('Αεροδρόμιο') || s.shortName.startsWith('Αρναία') || s.id === 13;
+  return wide ? 8.6 : 10.4;
+}
+
+function cruiseZoom(km: number): number {
+  if (km > 500) return 5.2;
+  if (km > 120) return 7.6;
+  if (km > 30) return 9;
+  return 9.8;
+}
+
+function travelDuration(km: number): number {
+  if (km > 500) return 5200;
+  if (km > 120) return 3800;
+  if (km > 30) return 3000;
+  return 2400;
+}
+
+type Phase =
+  | { kind: 'dwell'; until: number }
+  | {
+      kind: 'travel';
+      seg: number;
+      from: number;
+      to: number;
+      start: number;
+      dur: number;
+      z0: number;
+      zEnd: number;
+      zCruise: number;
+    };
+
+type Travel = { seg: number; t: number; reverse: boolean };
+
+// ---------- Route polylines (imperative, zero flicker) ----------
+
+function RouteLayer({ progress }: { progress: { seg: number; t: number } | null }) {
   const map = useMap();
   const mapsLib = useMapsLibrary('maps');
-  const coreLib = useMapsLibrary('core');
-  const glowLineRef = useRef<google.maps.Polyline | null>(null);
-  const mainLineRef = useRef<google.maps.Polyline | null>(null);
+  const progressLines = useRef<{ glow: google.maps.Polyline | null; main: google.maps.Polyline }[]>(
+    [],
+  );
 
-  // 1. Static full dashed route when viewing "Όλη η Διαδρομή"
   useEffect(() => {
-    if (!map || !mapsLib || selectedStop || tourActive) return;
+    if (!map || !mapsLib) return;
 
-    const fullPath = MAP_STOPS.map((s) => ({ lat: s.lat, lng: s.lng }));
-    const dashedSymbol: google.maps.Symbol = {
-      path: 'M 0,-1 0,1',
-      strokeOpacity: 0.7,
-      scale: 3,
-    };
+    const dash = (color: string, opacity: number, scale: number): google.maps.IconSequence[] => [
+      {
+        icon: { path: 'M 0,-1 0,1', strokeColor: color, strokeOpacity: opacity, scale },
+        offset: '0',
+        repeat: '12px',
+      },
+    ];
 
-    const fullLine = new mapsLib.Polyline({
-      path: fullPath,
-      strokeColor: '#0b2545',
-      strokeOpacity: 0,
-      icons: [{ icon: dashedSymbol, offset: '0', repeat: '14px' }],
-      map,
+    const created: google.maps.Polyline[] = [];
+
+    // Faint base route (always visible)
+    SEGMENTS.forEach((s) => {
+      created.push(
+        new mapsLib.Polyline({
+          map,
+          path: s.pts,
+          clickable: false,
+          strokeColor: '#0b2545',
+          strokeOpacity: s.flight ? 0 : 0.18,
+          strokeWeight: 3,
+          icons: s.flight ? dash('#0b2545', 0.35, 2) : undefined,
+        }),
+      );
+    });
+
+    // Highlighted progress route (cyan)
+    progressLines.current = SEGMENTS.map((s) => {
+      const glow = s.flight
+        ? null
+        : new mapsLib.Polyline({
+            map,
+            path: [],
+            clickable: false,
+            strokeColor: '#22d3ee',
+            strokeOpacity: 0.35,
+            strokeWeight: 10,
+          });
+      const main = new mapsLib.Polyline({
+        map,
+        path: [],
+        clickable: false,
+        strokeColor: '#0284c7',
+        strokeOpacity: s.flight ? 0 : 0.95,
+        strokeWeight: 4,
+        icons: s.flight ? dash('#0284c7', 1, 3) : undefined,
+      });
+      if (glow) created.push(glow);
+      created.push(main);
+      return { glow, main };
     });
 
     return () => {
-      fullLine.setMap(null);
+      created.forEach((p) => p.setMap(null));
+      progressLines.current = [];
     };
-  }, [map, mapsLib, selectedStop, tourActive]);
+  }, [map, mapsLib]);
 
-  // 2. Create progressive tour polylines + subtle faint full-route preview ONCE while tourActive
   useEffect(() => {
-    if (!map || !mapsLib || !tourActive) return;
-
-    const previewLine = new mapsLib.Polyline({
-      path: MAP_STOPS.map((s) => ({ lat: s.lat, lng: s.lng })),
-      strokeColor: '#0b2545',
-      strokeOpacity: 0.16,
-      strokeWeight: 2,
-      map,
+    progressLines.current.forEach(({ glow, main }, i) => {
+      let path: LatLng[];
+      if (!progress) path = SEGMENTS[i].pts;
+      else if (i < progress.seg) path = SEGMENTS[i].pts;
+      else if (i === progress.seg) path = partialPath(i, progress.t);
+      else path = [];
+      main.setPath(path);
+      glow?.setPath(path);
     });
-
-    const glowLine = new mapsLib.Polyline({
-      path: [],
-      strokeColor: '#22d3ee',
-      strokeOpacity: 0.35,
-      strokeWeight: 10,
-      map,
-    });
-
-    const mainLine = new mapsLib.Polyline({
-      path: [],
-      strokeColor: '#0284c7',
-      strokeOpacity: 0.95,
-      strokeWeight: 4,
-      map,
-    });
-
-    glowLineRef.current = glowLine;
-    mainLineRef.current = mainLine;
-
-    return () => {
-      previewLine.setMap(null);
-      glowLine.setMap(null);
-      mainLine.setMap(null);
-      glowLineRef.current = null;
-      mainLineRef.current = null;
-    };
-  }, [map, mapsLib, tourActive]);
-
-  // 3. Update polyline path & smooth camera in place (only change zoom when integer target changes)
-  useEffect(() => {
-    if (!map || !tourActive) return;
-
-    const visitedPath = MAP_STOPS.slice(0, tourIndex + 1).map((s) => ({
-      lat: s.lat,
-      lng: s.lng,
-    }));
-    if (travelPos) {
-      visitedPath.push(travelPos);
-    }
-
-    glowLineRef.current?.setPath(visitedPath);
-    mainLineRef.current?.setPath(visitedPath);
-
-    const z = travelZoom ?? 8;
-    const rawTarget = travelPos ?? {
-      lat: MAP_STOPS[tourIndex].lat,
-      lng: MAP_STOPS[tourIndex].lng,
-    };
-
-    const cameraCenter = {
-      lat: rawTarget.lat - latOffsetForZoom(z),
-      lng: rawTarget.lng,
-    };
-
-    if (map.getZoom() !== z) {
-      map.setZoom(z);
-    }
-    map.setCenter(cameraCenter);
-  }, [map, tourActive, tourIndex, travelPos, travelZoom]);
-
-  // 4. Camera positioning when NOT touring (Single Stop vs Full Route)
-  useEffect(() => {
-    if (!map || !coreLib || tourActive) return;
-
-    if (selectedStop) {
-      map.panTo({ lat: selectedStop.lat, lng: selectedStop.lng });
-      map.setZoom(13);
-    } else {
-      const bounds = new coreLib.LatLngBounds();
-      MAP_STOPS.forEach((s) => bounds.extend({ lat: s.lat, lng: s.lng }));
-      map.fitBounds(bounds, 48);
-    }
-  }, [map, coreLib, selectedStop, tourActive]);
+  }, [progress, mapsLib]);
 
   return null;
 }
 
-export function RouteMap() {
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [infoStop, setInfoStop] = useState<MapStop | null>(null);
+// ---------- Main experience ----------
+
+function RouteExperience() {
+  const map = useMap();
+  const coreLib = useMapsLibrary('core');
+
   const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
+  const [idx, setIdx] = useState<number | null>(null);
+  const [touring, setTouring] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [travel, setTravel] = useState<Travel | null>(null);
 
-  // Animated Fly-Through Tour state
-  const [tourActive, setTourActive] = useState(false);
-  const [tourPaused, setTourPaused] = useState(false);
-  const [tourIndex, setTourIndex] = useState(0);
-  const [travelPos, setTravelPos] = useState<{ lat: number; lng: number } | null>(null);
-  const [travelZoom, setTravelZoom] = useState<number | null>(null);
-  const [isStepping, setIsStepping] = useState(false);
-  const animRafRef = useRef<number>(0);
+  const idxRef = useRef<number | null>(null);
+  const playingRef = useRef(false);
+  const phaseRef = useRef<Phase | null>(null);
+  const loopRef = useRef(0);
+  const cameraRef = useRef(0);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const chipsRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const chipRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
-  const selectedStop = useMemo(
-    () => (selectedId === null ? null : MAP_STOPS.find((s) => s.id === selectedId) ?? null),
-    [selectedId],
+  const setIdxBoth = (v: number | null) => {
+    idxRef.current = v;
+    setIdx(v);
+  };
+  const setPlayingBoth = (v: boolean) => {
+    playingRef.current = v;
+    setPlaying(v);
+  };
+
+  const stopAll = () => {
+    cancelAnimationFrame(loopRef.current);
+    cancelAnimationFrame(cameraRef.current);
+    loopRef.current = 0;
+    phaseRef.current = null;
+    setTravel(null);
+  };
+
+  // Initial overview
+  const overviewBounds = useCallback(() => {
+    if (!map || !coreLib) return;
+    const bounds = new coreLib.LatLngBounds();
+    MAP_STOPS.forEach((s) => bounds.extend(s));
+    map.fitBounds(bounds, { top: 70, bottom: 40, left: 40, right: 40 });
+  }, [map, coreLib]);
+
+  useEffect(() => {
+    overviewBounds();
+  }, [overviewBounds]);
+
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(loopRef.current);
+      cancelAnimationFrame(cameraRef.current);
+    },
+    [],
   );
 
-  const cancelAnim = () => {
-    if (animRafRef.current) {
-      cancelAnimationFrame(animRafRef.current);
-      animRafRef.current = 0;
-    }
-  };
-
-  const runGlide = (fromIdx: number, toIdx: number, onComplete?: () => void) => {
-    cancelAnim();
-    const from = MAP_STOPS[fromIdx];
-    const to = MAP_STOPS[toIdx];
-    const km = distKm(from, to);
-    const travelMs = km > 500 ? 4200 : km > 120 ? 3200 : km > 30 ? 2600 : 2100;
-    setTravelZoom(getSteadyZoomForLeg(km));
-    setIsStepping(true);
-
-    // When moving backwards, drop tourIndex to toIdx first so the line retracts cleanly
-    if (toIdx < fromIdx) {
-      setTourIndex(toIdx);
-    }
-
-    const start = performance.now();
-    const animate = (now: number) => {
-      const t = Math.min(1, (now - start) / travelMs);
-      const eased = -(Math.cos(Math.PI * t) - 1) / 2;
-
-      setTravelPos({
-        lat: from.lat + (to.lat - from.lat) * eased,
-        lng: from.lng + (to.lng - from.lng) * eased,
-      });
-
-      if (t < 1) {
-        animRafRef.current = requestAnimationFrame(animate);
-      } else {
-        animRafRef.current = 0;
-        setTravelPos(null);
-        setIsStepping(false);
-        setTourIndex(toIdx);
-        onComplete?.();
-      }
-    };
-
-    animRafRef.current = requestAnimationFrame(animate);
-  };
-
-  // Auto-advance loop while playing (and not mid-manual-glide)
-  useEffect(() => {
-    if (!tourActive || tourPaused || isStepping) return;
-
-    const timer = window.setTimeout(() => {
-      if (tourIndex >= MAP_STOPS.length - 1) {
-        setTourPaused(true);
+  // Smooth camera fly with a gentle zoom-out "arc" between far-apart points
+  const flyTo = useCallback(
+    (target: LatLng, zoom: number, dur = 1600, onDone?: () => void) => {
+      if (!map) return;
+      cancelAnimationFrame(cameraRef.current);
+      const c0 = map.getCenter();
+      const z0 = map.getZoom() ?? 6;
+      if (!c0) {
+        map.moveCamera({ center: target, zoom });
+        onDone?.();
         return;
       }
-      runGlide(tourIndex, tourIndex + 1);
-    }, 1900);
+      const from = { lat: c0.lat(), lng: c0.lng() };
+      const dip = Math.min(z0, zoom) - Math.min(3, distKm(from, target) / 150);
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / dur);
+        const e = easeInOut(t);
+        const zb = lerp(z0, zoom, e);
+        const z = zb + (Math.min(dip, zb) - zb) * Math.sin(Math.PI * t);
+        map.moveCamera({
+          center: { lat: lerp(from.lat, target.lat, e), lng: lerp(from.lng, target.lng, e) },
+          zoom: z,
+        });
+        if (t < 1) cameraRef.current = requestAnimationFrame(step);
+        else onDone?.();
+      };
+      cameraRef.current = requestAnimationFrame(step);
+    },
+    [map],
+  );
 
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [tourActive, tourPaused, tourIndex, isStepping]);
+  const makeTravel = useCallback(
+    (fromIdx: number, forward: boolean, now: number): Phase => {
+      const seg = forward ? fromIdx : fromIdx - 1;
+      const target = MAP_STOPS[forward ? fromIdx + 1 : fromIdx - 1];
+      const km = SEGMENTS[seg].km;
+      return {
+        kind: 'travel',
+        seg,
+        from: forward ? 0 : 1,
+        to: forward ? 1 : 0,
+        start: now,
+        dur: travelDuration(km),
+        z0: map?.getZoom() ?? 8,
+        zEnd: stopZoom(target),
+        zCruise: cruiseZoom(km),
+      };
+    },
+    [map],
+  );
 
-  // Cleanup animation frame on unmount
-  useEffect(() => cancelAnim, []);
+  const tick = useCallback(
+    (now: number) => {
+      const ph = phaseRef.current;
+      if (!ph || !map) {
+        loopRef.current = 0;
+        return;
+      }
 
-  const startTour = () => {
-    cancelAnim();
-    setSelectedId(null);
-    setInfoStop(null);
-    setTourIndex(0);
-    setTravelPos(null);
-    setTravelZoom(8);
-    setIsStepping(false);
-    setTourPaused(false);
-    setTourActive(true);
+      if (ph.kind === 'dwell') {
+        if (now >= ph.until) {
+          const i = idxRef.current ?? 0;
+          if (i >= LAST) {
+            phaseRef.current = null;
+            setPlayingBoth(false);
+            loopRef.current = 0;
+            return;
+          }
+          phaseRef.current = makeTravel(i, true, now);
+        }
+      } else {
+        const t = Math.min(1, (now - ph.start) / ph.dur);
+        const e = easeInOut(t);
+        const segT = lerp(ph.from, ph.to, e);
+        setTravel({ seg: ph.seg, t: segT, reverse: ph.to < ph.from });
+
+        const zb = lerp(ph.z0, ph.zEnd, e);
+        const z = zb + (Math.min(ph.zCruise, zb) - zb) * Math.sin(Math.PI * t);
+        map.moveCamera({ center: pointAt(ph.seg, segT), zoom: z });
+
+        if (t >= 1) {
+          const arrived = ph.to === 1 ? ph.seg + 1 : ph.seg;
+          setIdxBoth(arrived);
+          setTravel(null);
+          if (playingRef.current && arrived < LAST) {
+            phaseRef.current = { kind: 'dwell', until: now + 1800 };
+          } else {
+            phaseRef.current = null;
+            if (arrived >= LAST) setPlayingBoth(false);
+            loopRef.current = 0;
+            return;
+          }
+        }
+      }
+      loopRef.current = requestAnimationFrame(tick);
+    },
+    [map, makeTravel],
+  );
+
+  const startLoop = () => {
+    if (!loopRef.current) loopRef.current = requestAnimationFrame(tick);
   };
 
-  const stopTour = () => {
-    cancelAnim();
-    setTourActive(false);
-    setTourPaused(false);
-    setIsStepping(false);
-    setTravelPos(null);
-    setTravelZoom(null);
-  };
+  // ---------- Controls ----------
 
-  const stepTour = (delta: number) => {
-    const nextIdx = Math.max(0, Math.min(MAP_STOPS.length - 1, tourIndex + delta));
-    if (nextIdx === tourIndex) return;
-    runGlide(tourIndex, nextIdx);
-  };
-
-  const handleSelectPlace = (id: number | null) => {
-    stopTour();
-    setSelectedId(id);
-    if (id === null) {
-      setInfoStop(null);
-    } else {
-      setInfoStop(MAP_STOPS.find((s) => s.id === id) ?? null);
+  const play = () => {
+    const i = idxRef.current;
+    if (!touring || i === null || i >= LAST) {
+      stopAll();
+      setTouring(true);
+      setIdxBoth(0);
+      setPlayingBoth(true);
+      flyTo(MAP_STOPS[0], stopZoom(MAP_STOPS[0]), 1800, () => {
+        if (!playingRef.current) return;
+        phaseRef.current = { kind: 'dwell', until: performance.now() + 1200 };
+        startLoop();
+      });
+      return;
+    }
+    setPlayingBoth(true);
+    if (!phaseRef.current) {
+      phaseRef.current = { kind: 'dwell', until: performance.now() + 300 };
+      startLoop();
     }
   };
 
-  const visibleStops = tourActive
-    ? MAP_STOPS.slice(0, tourIndex + 1)
-    : selectedStop
-      ? [selectedStop]
-      : MAP_STOPS;
+  // Pause takes effect at the next stop, so the vehicle never freezes mid-air
+  const pause = () => {
+    setPlayingBoth(false);
+    if (phaseRef.current?.kind === 'dwell') {
+      phaseRef.current = null;
+      cancelAnimationFrame(loopRef.current);
+      loopRef.current = 0;
+    }
+  };
 
-  const currentTourStop = MAP_STOPS[tourIndex];
+  const step = (dir: 1 | -1) => {
+    if (phaseRef.current?.kind === 'travel') return;
+    const i = idxRef.current;
+    if (i === null) {
+      selectStop(0);
+      return;
+    }
+    const target = i + dir;
+    if (target < 0 || target > LAST) return;
+    cancelAnimationFrame(cameraRef.current);
+    setPlayingBoth(false);
+    phaseRef.current = makeTravel(i, dir > 0, performance.now());
+    startLoop();
+  };
+
+  const selectStop = (i: number) => {
+    stopAll();
+    setPlayingBoth(false);
+    setIdxBoth(i);
+    flyTo(MAP_STOPS[i], 12, 1700);
+  };
+
+  const overview = () => {
+    stopAll();
+    setPlayingBoth(false);
+    setTouring(false);
+    setIdxBoth(null);
+    overviewBounds();
+  };
+
+  // ---------- Derived view state ----------
+
+  const progress = useMemo(() => {
+    if (!touring) return null;
+    if (travel) return { seg: travel.seg, t: travel.t };
+    return { seg: idx ?? 0, t: 0 };
+  }, [touring, travel, idx]);
+
+  const vehicle = travel
+    ? {
+        pos: pointAt(travel.seg, travel.t),
+        flight: SEGMENTS[travel.seg].flight,
+        bearing: bearingAt(travel.seg, travel.t, travel.reverse),
+      }
+    : null;
+
+  const cardIdx = travel ? (travel.reverse ? travel.seg : travel.seg + 1) : idx;
+  const cardStop = cardIdx !== null ? MAP_STOPS[cardIdx] : null;
+  const isTraveling = Boolean(travel);
+
+  // Keep the active stop visible in the side list & mobile chips
+  useEffect(() => {
+    if (cardIdx === null) return;
+    const list = listRef.current;
+    const item = itemRefs.current[cardIdx];
+    if (list && item) {
+      list.scrollTo({
+        top: item.offsetTop - list.clientHeight / 2 + item.clientHeight / 2,
+        behavior: 'smooth',
+      });
+    }
+    const chips = chipsRef.current;
+    const chip = chipRefs.current[cardIdx];
+    if (chips && chip) {
+      chips.scrollTo({
+        left: chip.offsetLeft - chips.clientWidth / 2 + chip.clientWidth / 2,
+        behavior: 'smooth',
+      });
+    }
+  }, [cardIdx]);
+
+  const stopsByDay = useMemo(
+    () =>
+      ITINERARY_DAYS.map((d) => ({
+        day: d,
+        stops: MAP_STOPS.map((s, i) => ({ s, i })).filter(({ s }) => s.day === d.day),
+      })),
+    [],
+  );
+
+  const playLabel = playing
+    ? 'Παύση'
+    : touring && idx !== null && idx < LAST
+      ? 'Συνέχεια'
+      : 'Παίξε τη διαδρομή';
 
   return (
-    <section id="map" className="border-t border-slate-200/80 bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <span className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-slate-600">
-              <Compass className="h-5 w-5 text-slate-700 stroke-[1.35]" /> {caps('Η Διαδρομή στον Χάρτη')}
-            </span>
-            <h2 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-lg font-extrabold tracking-tight text-[#0b2545] sm:text-xl">
-              {['Αρναία', 'SKG', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'SKG', 'Αρναία'].map((city, i) => (
-                <span key={`${city}-${i}`} className="inline-flex items-center gap-2">
-                  {i > 0 && (
-                    <span aria-hidden="true" className="inline-flex items-center gap-0.5">
-                      <span className="h-1 w-1 rounded-full bg-cyan-400" />
-                      <span className="h-[2px] w-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500" />
-                      <span className="h-1 w-1 rounded-full bg-sky-500" />
-                    </span>
-                  )}
-                  <span
-                    className={
-                      city === 'CERN'
-                        ? 'rounded-lg bg-[#f3ece0] px-2.5 py-0.5 text-[#4a3f32] ring-1 ring-[#d6c7ae]'
-                        : ''
-                    }
+    <div className="mt-8 grid gap-4 lg:grid-cols-12 lg:gap-5">
+      {/* Desktop: stops list */}
+      <aside className="hidden h-[640px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] lg:col-span-4 lg:flex">
+        <div className="border-b border-white/10 px-5 py-4">
+          <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">{caps('Στάσεις')}</p>
+          <p className="mt-0.5 text-sm text-slate-300">
+            {MAP_STOPS.length} σημεία · 5 ημέρες · πάτησε για εστίαση
+          </p>
+        </div>
+        <div
+          ref={listRef}
+          className="relative flex-1 overflow-y-auto px-3 py-3 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin]"
+        >
+          {stopsByDay.map(({ day, stops }) => (
+            <div key={day.day} className="mb-3">
+              <p className="px-2 pb-1.5 pt-2 text-[11px] font-bold tracking-wider text-slate-400">
+                {caps(`Ημέρα ${day.day} · ${SHORT_WEEKDAY[day.weekday] ?? day.weekday} ${day.date.split(' ')[0]}/4`)}
+              </p>
+              {stops.map(({ s, i }) => {
+                const active = cardIdx === i;
+                const upcoming = touring && idx !== null && i > idx && !active;
+                return (
+                  <button
+                    key={s.id}
+                    ref={(el) => {
+                      itemRefs.current[i] = el;
+                    }}
+                    type="button"
+                    onClick={() => selectStop(i)}
+                    className={`flex w-full items-center gap-3 rounded-2xl p-2 text-left transition ${
+                      active
+                        ? 'bg-white/10 ring-1 ring-cyan-400/50'
+                        : 'hover:bg-white/[0.06]'
+                    } ${upcoming ? 'opacity-55' : ''}`}
                   >
-                    {city}
-                  </span>
-                </span>
-              ))}
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {!tourActive ? (
-              <button
-                type="button"
-                onClick={startTour}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-sky-500/25 transition hover:from-cyan-400 hover:to-sky-500 active:scale-95"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" />
-                Παίξε τη Διαδρομή
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={stopTour}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700"
-              >
-                <Square className="h-3 w-3 fill-current" />
-                Τέλος
-              </button>
-            )}
-
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button
-                type="button"
-                onClick={() => setMapType('roadmap')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  mapType === 'roadmap'
-                    ? 'bg-[#0b2545] text-white'
-                    : 'text-slate-600 hover:bg-white'
-                }`}
-              >
-                <Layers className="h-3.5 w-3.5" /> Χάρτης
-              </button>
-              <button
-                type="button"
-                onClick={() => setMapType('hybrid')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  mapType === 'hybrid'
-                    ? 'bg-[#0b2545] text-white'
-                    : 'text-slate-600 hover:bg-white'
-                }`}
-              >
-                Δορυφορικός
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Single-Place Selector Pills */}
-        <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-2">
-          <button
-            type="button"
-            onClick={() => handleSelectPlace(null)}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition ${
-              selectedId === null && !tourActive
-                ? 'border-[#c8b698] bg-[#f3ece0] text-[#4a3f32] shadow-2xs'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-[#faf6ef]'
-            }`}
-          >
-            Όλη η Διαδρομή ({MAP_STOPS.length})
-          </button>
-
-          {MAP_STOPS.map((stop) => {
-            const isActive = !tourActive && selectedId === stop.id;
-            return (
-              <button
-                key={stop.id}
-                type="button"
-                onClick={() => handleSelectPlace(stop.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition ${
-                  isActive
-                    ? 'border-[#c8b698] bg-[#f3ece0] text-[#4a3f32] shadow-2xs'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-[#faf6ef]'
-                }`}
-              >
-                <span
-                  className={`flex h-4.5 w-4.5 items-center justify-center rounded-full text-[10px] font-extrabold ${
-                    isActive
-                      ? 'bg-[#6f5e49] text-white'
-                      : 'bg-[#f3ece0] text-[#4a3f32]'
-                  }`}
-                >
-                  {stop.label}
-                </span>
-                {stop.shortName}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Google Map + Animated Tour HUD */}
-        <div className="relative mt-2 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
-          <div className="h-[410px] w-full sm:h-[510px]">
-            {GOOGLE_MAPS_API_KEY ? (
-              <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language="el" region="GR">
-                <GoogleMap
-                  mapId="DEMO_MAP_ID"
-                  internalUsageAttributionIds={['gmp_git_agentskills_v1']}
-                  defaultCenter={{ lat: 45.92, lng: 7.25 }}
-                  defaultZoom={8}
-                  mapTypeId={mapType}
-                  gestureHandling="cooperative"
-                  streetViewControl={true}
-                  fullscreenControl={true}
-                  mapTypeControl={false}
-                  className="h-full w-full"
-                  onClick={() => setInfoStop(null)}
-                >
-                  <RouteOverlay
-                    selectedStop={selectedStop}
-                    tourActive={tourActive}
-                    tourIndex={tourIndex}
-                    travelPos={travelPos}
-                    travelZoom={travelZoom}
-                  />
-
-                  {visibleStops.map((stop) => {
-                    const isCurrentTour = tourActive && stop.id === currentTourStop.id;
-                    const size = isCurrentTour || selectedStop || stop.highlight ? 36 : 28;
-                    return (
-                      <AdvancedMarker
-                        key={stop.id}
-                        position={{ lat: stop.lat, lng: stop.lng }}
-                        title={stop.title}
-                        zIndex={isCurrentTour ? 700 : stop.highlight ? 500 : stop.id * 10}
-                        onClick={() => {
-                          if (!tourActive) setInfoStop(stop);
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: size,
-                            height: size,
-                            backgroundColor: DAY_COLORS[stop.day],
-                          }}
-                          className={`flex cursor-pointer items-center justify-center rounded-full border-2 border-white text-[11px] font-extrabold text-white shadow-md transition-transform ${
-                            isCurrentTour
-                              ? 'scale-115 ring-4 ring-cyan-400/60'
-                              : stop.highlight
-                                ? 'ring-4 ring-rose-500/35'
-                                : 'hover:scale-110'
+                    <img
+                      src={s.image}
+                      alt=""
+                      loading="lazy"
+                      className="h-12 w-14 shrink-0 rounded-xl object-cover"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span
+                          className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold ${
+                            active ? 'bg-cyan-400 text-[#062133]' : 'bg-white/15 text-white'
                           }`}
                         >
-                          {stop.label}
-                        </div>
-                      </AdvancedMarker>
-                    );
-                  })}
+                          {s.label}
+                        </span>
+                        <span className="truncate text-sm font-bold text-white">{s.shortName}</span>
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-slate-400">
+                        {s.routeInfo}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </aside>
 
-                  {tourActive && travelPos && (
-                    <AdvancedMarker position={travelPos} zIndex={900}>
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-400 shadow-lg ring-4 ring-cyan-300/60">
-                        <span className="h-2.5 w-2.5 rounded-full bg-white" />
-                      </div>
-                    </AdvancedMarker>
-                  )}
+      {/* Map */}
+      <div className="relative h-[480px] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/10 sm:h-[560px] lg:col-span-8 lg:h-[640px]">
+        <GoogleMap
+          mapId="DEMO_MAP_ID"
+          internalUsageAttributionIds={['gmp_git_agentskills_v1']}
+          renderingType={'VECTOR' as google.maps.RenderingType}
+          defaultCenter={{ lat: 44.5, lng: 14 }}
+          defaultZoom={5}
+          mapTypeId={mapType}
+          gestureHandling="cooperative"
+          disableDefaultUI
+          zoomControl
+          fullscreenControl
+          className="h-full w-full"
+        >
+          <RouteLayer progress={progress} />
 
-                  {!tourActive && infoStop && (
-                    <InfoWindow
-                      position={{ lat: infoStop.lat, lng: infoStop.lng }}
-                      pixelOffset={[0, -24]}
-                      onCloseClick={() => setInfoStop(null)}
-                    >
-                      <div className="w-[235px] font-sans">
-                        <div className="relative h-28 w-full overflow-hidden rounded-xl bg-[#0b2545]">
-                          <img
-                            src={infoStop.image}
-                            alt={infoStop.title}
-                            className="h-full w-full object-cover"
-                          />
-                          <span
-                            style={{ backgroundColor: DAY_COLORS[infoStop.day] }}
-                            className="absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold text-white"
-                          >
-                            {infoStop.dayLabel}
-                          </span>
-                          <span className="absolute bottom-2 right-2 rounded-full bg-[#071b36]/85 px-2 py-0.5 text-[10.5px] font-semibold text-white">
-                            ⛰️ {infoStop.altitude}
-                          </span>
-                        </div>
-                        <h3 className="mt-2 text-sm font-extrabold leading-snug text-slate-900">
-                          {infoStop.title}
-                        </h3>
-                        <p className="mt-0.5 text-[11.5px] font-semibold text-sky-700">
-                          {infoStop.routeInfo}
-                        </p>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${infoStop.lat},${infoStop.lng}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:underline"
-                        >
-                          Άνοιγμα στο Google Maps <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
-                    </InfoWindow>
-                  )}
-                </GoogleMap>
-              </APIProvider>
-            ) : (
-              <div className="flex h-full items-center justify-center bg-slate-100 p-6 text-center text-sm text-slate-600">
-                Ορίστε το <code className="mx-1 font-mono font-bold">VITE_GOOGLE_MAPS_API_KEY</code>.
-              </div>
-            )}
-          </div>
-
-          {/* Floating Cinematic HUD during Animated Route Fly-Through */}
-          {tourActive && (
-            <div className="absolute inset-x-3 bottom-3 z-20 mx-auto max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-[#062133]/92 text-white shadow-2xl backdrop-blur-md">
-              <div className="h-1 w-full bg-white/15">
+          {MAP_STOPS.map((s, i) => {
+            const active = cardIdx === i && !isTraveling;
+            if (RETURN_DUPLICATE_IDS.has(s.id) && !active) return null;
+            const upcoming = touring && idx !== null && i > idx;
+            return (
+              <AdvancedMarker
+                key={s.id}
+                position={s}
+                title={s.title}
+                anchorPoint={AdvancedMarkerAnchorPoint.CENTER}
+                zIndex={active ? 900 : s.highlight ? 500 : 100 + i}
+                onClick={() => selectStop(i)}
+              >
                 <div
-                  className="h-full bg-cyan-400 transition-all duration-500"
-                  style={{ width: `${((tourIndex + 1) / MAP_STOPS.length) * 100}%` }}
-                />
-              </div>
-
-              <div className="flex items-center gap-3 p-3 sm:p-3.5">
-                <img
-                  src={currentTourStop.image}
-                  alt={currentTourStop.title}
-                  className="h-14 w-20 shrink-0 rounded-xl object-cover ring-1 ring-white/20 sm:h-16 sm:w-24"
-                />
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      style={{ backgroundColor: DAY_COLORS[currentTourStop.day] }}
-                      className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-white"
-                    >
-                      {tourIndex + 1}/{MAP_STOPS.length} · {currentTourStop.dayLabel}
-                    </span>
-                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-cyan-200">
-                      <Mountain className="h-3 w-3" /> {currentTourStop.altitude}
-                    </span>
-                  </div>
-                  <p className="mt-1 truncate text-sm font-extrabold text-white sm:text-base">
-                    {currentTourStop.title}
-                  </p>
-                  <p className="truncate text-[11px] text-slate-300">
-                    {currentTourStop.routeInfo}
-                  </p>
+                  className={`relative flex cursor-pointer items-center justify-center rounded-full border-2 border-white font-extrabold shadow-lg transition-all duration-300 ${
+                    active
+                      ? 'h-11 w-11 bg-cyan-400 text-sm text-[#062133]'
+                      : s.highlight
+                        ? 'h-9 w-9 bg-[#062133] text-[11px] text-cyan-300'
+                        : 'h-7 w-7 bg-[#062133] text-[11px] text-white hover:scale-110'
+                  } ${upcoming && !active ? 'opacity-45' : ''}`}
+                >
+                  {active && (
+                    <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-cyan-400/50" />
+                  )}
+                  {s.highlight ? <ClassicAtomIcon className="h-5 w-5" strokeWidth={1.6} /> : s.label}
                 </div>
+              </AdvancedMarker>
+            );
+          })}
 
-                <div className="flex shrink-0 items-center gap-1">
+          {vehicle && (
+            <AdvancedMarker
+              position={vehicle.pos}
+              zIndex={1000}
+              anchorPoint={AdvancedMarkerAnchorPoint.CENTER}
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#062133] shadow-xl ring-4 ring-cyan-400/50">
+                {vehicle.flight ? (
+                  <Plane
+                    className="h-5 w-5"
+                    style={{ transform: `rotate(${vehicle.bearing - 45}deg)` }}
+                  />
+                ) : (
+                  <Bus className="h-5 w-5" />
+                )}
+              </div>
+            </AdvancedMarker>
+          )}
+        </GoogleMap>
+
+        {/* Floating top controls */}
+        <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={playing ? pause : play}
+            className="inline-flex items-center gap-2 rounded-full bg-[#062133]/90 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg backdrop-blur-md transition hover:bg-[#062133] active:scale-95"
+          >
+            {playing ? (
+              <Pause className="h-4 w-4 fill-current" />
+            ) : (
+              <Play className="h-4 w-4 fill-current text-cyan-300" />
+            )}
+            {playLabel}
+          </button>
+          {(touring || idx !== null) && (
+            <button
+              type="button"
+              onClick={overview}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-2.5 text-xs font-bold text-[#062133] shadow-lg backdrop-blur-md transition hover:bg-white active:scale-95"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Επισκόπηση
+            </button>
+          )}
+        </div>
+
+        <div className="absolute right-14 top-3 z-10 inline-flex rounded-full bg-white/90 p-1 shadow-lg backdrop-blur-md">
+          {(['roadmap', 'hybrid'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setMapType(t)}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold transition ${
+                mapType === t ? 'bg-[#062133] text-white' : 'text-slate-600 hover:text-[#062133]'
+              }`}
+            >
+              {t === 'roadmap' && <Layers className="h-3 w-3" />}
+              {t === 'roadmap' ? 'Χάρτης' : 'Δορυφόρος'}
+            </button>
+          ))}
+        </div>
+
+        {/* Floating glass stop card */}
+        {cardStop && (
+          <div className="absolute inset-x-3 bottom-3 z-10 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[390px]">
+            <div className="overflow-hidden rounded-3xl border border-white/50 bg-white/85 shadow-2xl backdrop-blur-xl">
+              {touring && (
+                <div className="h-1 w-full bg-slate-200/70">
+                  <div
+                    className="h-full bg-gradient-to-r from-cyan-400 to-sky-600 transition-[width] duration-300"
+                    style={{
+                      width: `${(((progress?.seg ?? 0) + (progress?.t ?? 0)) / LAST) * 100}%`,
+                    }}
+                  />
+                </div>
+              )}
+              <div className="flex gap-3 p-3">
+                <img
+                  key={cardStop.image}
+                  src={cardStop.image}
+                  alt={cardStop.title}
+                  className="h-20 w-24 shrink-0 animate-[lightboxZoomIn_0.3s_ease-out] rounded-2xl object-cover sm:h-24 sm:w-28"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[10px] font-bold tracking-wider text-sky-700">
+                    {isTraveling ? caps('Καθ’ οδόν προς') : caps(cardStop.dayLabel)}
+                  </p>
+                  <h3 className="mt-0.5 line-clamp-2 text-[15px] font-extrabold leading-snug text-[#062133]">
+                    {cardStop.title}
+                  </h3>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">{cardStop.routeInfo}</p>
+                  <div className="mt-1.5 flex items-center gap-3 text-[11px] text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <Mountain className="h-3.5 w-3.5 stroke-[1.5]" />
+                      {cardStop.altitude}
+                    </span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${cardStop.lat},${cardStop.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-bold text-sky-700 hover:underline"
+                    >
+                      Google Maps <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+                {!touring && (
                   <button
                     type="button"
-                    onClick={() => stepTour(-1)}
-                    disabled={tourIndex === 0}
-                    aria-label="Προηγούμενη στάση"
-                    className="rounded-xl p-2 text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+                    onClick={overview}
+                    aria-label="Κλείσιμο"
+                    className="self-start rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                   >
-                    <SkipBack className="h-4 w-4" />
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center justify-between border-t border-slate-200/70 px-3 py-2">
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Στάση {(cardIdx ?? 0) + 1} από {MAP_STOPS.length}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    disabled={isTraveling || (idx ?? 0) <= 0}
+                    aria-label="Προηγούμενη στάση"
+                    className="rounded-full p-2 text-[#062133] transition hover:bg-slate-100 disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (tourIndex === MAP_STOPS.length - 1 && tourPaused) {
-                        setTourIndex(0);
-                        setTourPaused(false);
-                      } else {
-                        setTourPaused((p) => !p);
-                      }
-                    }}
-                    aria-label={tourPaused ? 'Συνέχεια' : 'Παύση'}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400 text-[#062133] transition hover:bg-cyan-300"
+                    onClick={playing ? pause : play}
+                    aria-label={playing ? 'Παύση' : 'Αναπαραγωγή'}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#062133] text-white transition hover:bg-[#0b3350]"
                   >
-                    {tourPaused ? (
-                      <Play className="h-4 w-4 fill-current" />
-                    ) : (
+                    {playing ? (
                       <Pause className="h-4 w-4 fill-current" />
+                    ) : (
+                      <Play className="ml-0.5 h-4 w-4 fill-current" />
                     )}
                   </button>
                   <button
                     type="button"
-                    onClick={() => stepTour(1)}
-                    disabled={tourIndex === MAP_STOPS.length - 1}
+                    onClick={() => step(1)}
+                    disabled={isTraveling || (idx ?? 0) >= LAST}
                     aria-label="Επόμενη στάση"
-                    className="rounded-xl p-2 text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+                    className="rounded-full p-2 text-[#062133] transition hover:bg-slate-100 disabled:opacity-30"
                   >
-                    <SkipForward className="h-4 w-4" />
+                    <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
             </div>
+          </div>
+        )}
+      </div>
+
+      {/* Mobile: horizontal stop chips */}
+      <div
+        ref={chipsRef}
+        className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
+      >
+        {MAP_STOPS.map((s, i) => {
+          const active = cardIdx === i;
+          return (
+            <button
+              key={s.id}
+              ref={(el) => {
+                chipRefs.current[i] = el;
+              }}
+              type="button"
+              onClick={() => selectStop(i)}
+              className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 text-xs font-bold transition ${
+                active
+                  ? 'border-cyan-400 bg-cyan-400 text-[#062133]'
+                  : 'border-white/15 bg-white/[0.06] text-white'
+              }`}
+            >
+              <img src={s.image} alt="" loading="lazy" className="h-7 w-7 rounded-full object-cover" />
+              {s.label}. {s.shortName}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function RouteMap() {
+  return (
+    <section id="map" className="scroll-mt-16 bg-[#062133] py-16 text-white sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">{caps('Η διαδρομή')}</p>
+        <h2 className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
+          {['Αρναία', 'SKG', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'SKG', 'Αρναία'].map(
+            (city, i) => (
+              <span key={`${city}-${i}`} className="inline-flex items-center gap-2">
+                {i > 0 && (
+                  <span aria-hidden="true" className="inline-flex items-center gap-0.5">
+                    <span className="h-1 w-1 rounded-full bg-cyan-400/70" />
+                    <span className="h-[2px] w-2.5 rounded-full bg-gradient-to-r from-cyan-400/70 to-sky-400/70" />
+                    <span className="h-1 w-1 rounded-full bg-sky-400/70" />
+                  </span>
+                )}
+                <span
+                  className={
+                    city === 'CERN'
+                      ? 'rounded-lg bg-cyan-400/15 px-2 py-0.5 text-cyan-300 ring-1 ring-cyan-400/40'
+                      : ''
+                  }
+                >
+                  {city}
+                </span>
+              </span>
+            ),
           )}
-        </div>
+        </h2>
+
+        {GOOGLE_MAPS_API_KEY ? (
+          <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language="el" region="GR">
+            <RouteExperience />
+          </APIProvider>
+        ) : (
+          <div className="mt-8 flex h-64 items-center justify-center rounded-3xl bg-white/5 text-sm text-slate-300">
+            Ορίστε το VITE_GOOGLE_MAPS_API_KEY.
+          </div>
+        )}
       </div>
     </section>
   );
