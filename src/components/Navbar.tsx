@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Atom, Camera, Compass, CalendarDays, Ticket, Menu, X } from 'lucide-react';
+import { Atom, Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { href: '#gallery', label: 'Φωτογραφίες', icon: Camera },
   { href: '#map', label: 'Διαδρομή', icon: Compass },
   { href: '#itinerary', label: 'Πρόγραμμα', icon: CalendarDays },
-  { href: '#tickets', label: 'Εισιτήρια', icon: Ticket },
 ];
 
 export function Navbar() {

@@ -3,7 +3,6 @@ import { Hero } from './components/Hero';
 import { GallerySection } from './components/GallerySection';
 import { RouteMap } from './components/RouteMap';
 import { Itinerary } from './components/Itinerary';
-import { TicketsSection } from './components/TicketsSection';
 import { Footer } from './components/Footer';
 
 export function App() {
@@ -15,7 +14,6 @@ export function App() {
         <GallerySection />
         <RouteMap />
         <Itinerary />
-        <TicketsSection />
       </main>
       <Footer />
     </div>
