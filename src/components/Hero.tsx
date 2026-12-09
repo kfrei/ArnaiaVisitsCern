@@ -102,7 +102,7 @@ export function Hero() {
                 Πόλεις
               </p>
               <p className="text-sm font-extrabold text-[#062133]">
-                Chamonix ➔ Annecy ➔ Γενεύη ➔ Μιλάνο
+                Chamonix · Annecy · Γενεύη · Μιλάνο
               </p>
               <p className="text-[11px] text-slate-500">Γαλλία · Ελβετία · Ιταλία</p>
             </div>

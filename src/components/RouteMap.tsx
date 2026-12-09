@@ -228,8 +228,30 @@ export function RouteMap() {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
               <Compass className="h-3.5 w-3.5" /> Η Διαδρομή στον Χάρτη
             </span>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0b2545] sm:text-3xl">
-              Μιλάνο ➔ Chamonix ➔ Annecy ➔ CERN ➔ Μπέργκαμο
+            <h2 className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xl font-extrabold tracking-tight text-[#0b2545] sm:text-2xl">
+              {['Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο'].map((city, i) => (
+                <span key={`${city}-${i}`} className="inline-flex items-center gap-2.5">
+                  {i > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center gap-1"
+                    >
+                      <span className="h-1 w-1 rounded-full bg-cyan-400" />
+                      <span className="h-[2px] w-3 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500" />
+                      <span className="h-1 w-1 rounded-full bg-sky-500" />
+                    </span>
+                  )}
+                  <span
+                    className={
+                      city === 'CERN'
+                        ? 'rounded-lg bg-rose-50 px-2 py-0.5 text-rose-600 ring-1 ring-rose-200'
+                        : ''
+                    }
+                  >
+                    {city}
+                  </span>
+                </span>
+              ))}
             </h2>
           </div>
 
