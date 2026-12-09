@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Play, Snowflake, Zap, X } from 'lucide-react';
+import { Flame, Magnet, Play, RefreshCw, Snowflake, Sparkles, Zap, X } from 'lucide-react';
 import { ClassicAtomIcon, RingIcon } from './icons';
 import { Reveal } from './Reveal';
 import { caps } from '../utils/text';
@@ -9,6 +9,22 @@ const STATS = [
   { value: '−271,3 °C', label: 'Πιο κρύο κι από το διάστημα', Icon: Snowflake },
   { value: '99,9999991%', label: 'της ταχύτητας του φωτός', Icon: Zap },
   { value: '2012', label: 'Ανακάλυψη του μποζονίου Higgs', Icon: ClassicAtomIcon },
+  {
+    value: '11.245',
+    label: 'γύροι του δακτυλίου των 27 χλμ. το δευτερόλεπτο',
+    Icon: RefreshCw,
+  },
+  { value: '1 δισ.', label: 'συγκρούσεις πρωτονίων το δευτερόλεπτο', Icon: Sparkles },
+  {
+    value: '5,5 τρισ. °C',
+    label: 'σε συγκρούσεις ιόντων μολύβδου, πάνω από 100.000× πιο ζεστό από τον πυρήνα του Ήλιου',
+    Icon: Flame,
+  },
+  {
+    value: '8,3 Tesla',
+    label: 'μαγνήτες πάνω από 100.000× ισχυρότεροι από το πεδίο της Γης',
+    Icon: Magnet,
+  },
 ];
 
 const LHC_VIDEO_ID = 'd_OeQxoKocU';
@@ -63,9 +79,9 @@ export function CernNumbers() {
         {/* Stat cards */}
         <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {STATS.map(({ value, label, Icon }, i) => (
-            <Reveal key={value} delay={i * 90}>
+            <Reveal key={value} delay={(i % 4) * 90}>
               <div className="flex h-full flex-col items-center rounded-3xl border border-white/10 bg-white/[0.05] px-3 py-7 text-center backdrop-blur-md transition hover:border-cyan-300/30 hover:bg-white/[0.08] sm:px-5 sm:py-9">
-                <Icon className="h-10 w-10 text-slate-200 sm:h-12 sm:w-12" />
+                <Icon className="h-10 w-10 text-slate-200 stroke-[1.35] sm:h-12 sm:w-12" />
                 <p className="mt-5 bg-gradient-to-r from-cyan-300 to-sky-100 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-4xl">
                   {value}
                 </p>
@@ -106,10 +122,10 @@ export function CernNumbers() {
                 του μποζονίου Higgs, του σωματιδίου που εξηγεί πώς αποκτά μάζα η ύλη. Έναν χρόνο
                 μετά, οι Peter Higgs και François Englert τιμήθηκαν με το{' '}
                 <strong className="text-white">Νόμπελ Φυσικής</strong>. Ο επιταχυντής βρίσκεται
-                περίπου 100 μέτρα κάτω από τη γη, στα σύνορα Ελβετίας και Γαλλίας. Εκεί γίνονται έως
-                και <strong className="text-white">1 δισεκατομμύριο συγκρούσεις πρωτονίων το
-                δευτερόλεπτο</strong>, αναπαράγοντας συνθήκες λίγο μετά τη Μεγάλη Έκρηξη. Και κάτι
-                ακόμα: στο CERN γεννήθηκε το 1989 ο{' '}
+                περίπου 100 μέτρα κάτω από τη γη, στα σύνορα Ελβετίας και Γαλλίας, όπου οι
+                επιστήμονες αναπαράγουν συνθήκες λίγο μετά τη{' '}
+                <strong className="text-white">Μεγάλη Έκρηξη</strong>. Και κάτι ακόμα: στο CERN
+                γεννήθηκε το 1989 ο{' '}
                 <strong className="text-white">Παγκόσμιος Ιστός (World Wide Web)</strong>.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">

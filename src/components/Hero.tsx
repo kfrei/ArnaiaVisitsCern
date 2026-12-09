@@ -13,7 +13,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[680px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[760px] lg:min-h-[100svh]"
+      className="relative flex min-h-[540px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[580px] lg:min-h-[640px] xl:min-h-[700px]"
     >
       {/* Background artwork */}
       <div className="absolute inset-0">
@@ -27,18 +27,18 @@ export function Hero() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#062133]/80 via-[#062133]/45 to-[#062133]/85 sm:hidden" />
         {/* Desktop: dark on the left, bright on the right */}
         <div className="absolute inset-0 hidden bg-gradient-to-r from-[#062133]/90 via-[#062133]/40 via-48% to-transparent sm:block" />
-        <div className="absolute inset-x-0 top-0 hidden h-32 bg-gradient-to-b from-[#062133]/60 to-transparent sm:block" />
-        <div className="absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-[#062133]/70 to-transparent sm:block" />
+        <div className="absolute inset-x-0 top-0 hidden h-28 bg-gradient-to-b from-[#062133]/60 to-transparent sm:block" />
+        <div className="absolute inset-x-0 bottom-0 hidden h-40 bg-gradient-to-t from-[#062133]/70 to-transparent sm:block" />
       </div>
 
       {/* Headline */}
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-8 pt-28 sm:px-6 sm:pt-32 lg:px-8">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-6 pt-22 sm:px-6 sm:pt-24 lg:px-8">
         <div className="max-w-xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
             3 – 7 Απριλίου 2027
           </div>
 
-          <h1 className="mt-6 font-extrabold tracking-tight text-white drop-shadow-md sm:mt-8">
+          <h1 className="mt-4 font-extrabold tracking-tight text-white drop-shadow-md sm:mt-5">
             <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-white bg-clip-text text-6xl leading-none text-transparent sm:text-7xl lg:text-8xl">
               CERN
             </span>
@@ -47,12 +47,12 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mt-5 max-w-md text-base leading-relaxed text-slate-100/90 drop-shadow-xs sm:mt-6 sm:text-lg">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-100/90 drop-shadow-xs sm:mt-5 sm:text-lg">
             Η εκπαιδευτική αποστολή του Γυμνασίου Αρναίας στην καρδιά της σύγχρονης φυσικής και
             των Άλπεων.
           </p>
 
-          <p className="mt-6 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-slate-300">
+          <p className="mt-5 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-slate-300">
             {caps('Υπερήφανος Χορηγός')}
             <span className="h-3.5 w-px bg-white/30" aria-hidden="true" />
             <span className="text-base font-black italic tracking-wider text-white">
@@ -64,7 +64,7 @@ export function Hero() {
 
       {/* Frosted-glass stats strip */}
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/40 bg-white/75 text-[#062133] shadow-2xl shadow-black/20 backdrop-blur-xl lg:grid-cols-4">
+        <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/35 bg-white/55 text-[#062133] shadow-2xl shadow-black/20 backdrop-blur-lg lg:grid-cols-4">
           {STATS.map(({ Icon, value, label, sub }, i) => (
             <div
               key={label}
@@ -74,13 +74,15 @@ export function Hero() {
                 i === 2 ? 'lg:border-l lg:border-slate-900/10' : ''
               }`}
             >
-              <Icon className="h-8 w-8 shrink-0 text-slate-700 stroke-[1.25] sm:h-10 sm:w-10" />
+              <Icon className="h-8 w-8 shrink-0 text-slate-800 stroke-[1.25] sm:h-10 sm:w-10" />
               <div className="min-w-0">
                 <p className="text-2xl font-extrabold leading-none tracking-tight sm:text-3xl">
                   {value}
                 </p>
-                <p className="mt-1 text-xs font-semibold text-slate-700 sm:text-sm">{label}</p>
-                <p className="mt-0.5 hidden truncate text-[11px] text-slate-500 sm:block">{sub}</p>
+                <p className="mt-1 text-xs font-semibold text-slate-800 sm:text-sm">{label}</p>
+                <p className="mt-0.5 hidden truncate text-[11px] font-medium text-slate-700 sm:block">
+                  {sub}
+                </p>
               </div>
             </div>
           ))}
@@ -88,7 +90,7 @@ export function Hero() {
       </div>
 
       {/* Scroll indicator */}
-      <div className="relative flex justify-center pb-6 pt-5 sm:pb-8">
+      <div className="relative flex justify-center pb-5 pt-4 sm:pb-6">
         <a
           href="#cern"
           className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md transition hover:bg-white/20"
