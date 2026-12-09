@@ -18,6 +18,7 @@ import {
   Play,
   Plane,
   RotateCcw,
+  TrainFront,
   X,
 } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
@@ -82,6 +83,7 @@ function buildPoints(a: LatLng, b: LatLng, flight: boolean): LatLng[] {
 interface Segment {
   km: number;
   flight: boolean;
+  train: boolean;
   pts: LatLng[];
 }
 
@@ -89,7 +91,9 @@ const SEGMENTS: Segment[] = MAP_STOPS.slice(0, -1).map((a, i) => {
   const b = MAP_STOPS[i + 1];
   const km = distKm(a, b);
   const flight = km > 500;
-  return { km, flight, pts: buildPoints(a, b, flight) };
+  // Chamonix → Montenvers / Mer de Glace: red cog railway
+  const train = b.id === 5;
+  return { km, flight, train, pts: buildPoints(a, b, flight) };
 });
 
 function pointAt(seg: number, t: number): LatLng {
@@ -344,8 +348,8 @@ function RouteExperience() {
         start: now,
         dur: travelDuration(km),
         z0: map?.getZoom() ?? 8,
-        zEnd: stopZoom(target),
-        zCruise: cruiseZoom(km),
+        zEnd: SEGMENTS[seg].train ? 12.5 : stopZoom(target),
+        zCruise: SEGMENTS[seg].train ? 13 : cruiseZoom(km),
       };
     },
     [map],
@@ -478,6 +482,7 @@ function RouteExperience() {
     ? {
         pos: pointAt(travel.seg, travel.t),
         flight: SEGMENTS[travel.seg].flight,
+        train: SEGMENTS[travel.seg].train,
         bearing: bearingAt(travel.seg, travel.t, travel.reverse),
       }
     : null;
@@ -647,6 +652,8 @@ function RouteExperience() {
                     className="h-5 w-5"
                     style={{ transform: `rotate(${vehicle.bearing - 45}deg)` }}
                   />
+                ) : vehicle.train ? (
+                  <TrainFront className="h-5 w-5 text-red-600" />
                 ) : (
                   <Bus className="h-5 w-5" />
                 )}
