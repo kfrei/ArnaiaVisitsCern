@@ -25,7 +25,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 border-b ${
         solid
           ? 'border-slate-200/80 bg-white/90 backdrop-blur-md'
           : 'border-white/10 bg-[#062133]/20 backdrop-blur-md'
@@ -42,7 +42,7 @@ export function Navbar() {
           />
           <div className="leading-tight">
             <p
-              className={`text-sm font-extrabold tracking-tight transition-colors ${
+              className={`text-sm font-extrabold tracking-tight ${
                 solid ? 'text-[#0b2545]' : 'text-white'
               }`}
             >
@@ -50,7 +50,7 @@ export function Navbar() {
               <span className={solid ? 'text-sky-600' : 'text-cyan-300'}>2027</span>
             </p>
             <p
-              className={`text-[11px] font-medium transition-colors ${
+              className={`text-[11px] font-medium ${
                 solid ? 'text-slate-500' : 'text-slate-300'
               }`}
             >
