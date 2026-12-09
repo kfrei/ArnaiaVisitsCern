@@ -43,7 +43,7 @@ export function Itinerary() {
           >
             <BedDouble className="h-9 w-9 shrink-0 text-slate-700 stroke-[1.25]" />
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="text-[11px] font-bold tracking-wide text-slate-500">
                 {o.night}ο βράδυ · {o.date}
               </p>
               <p className="truncate text-sm font-extrabold text-[#0b2545]">{o.city}</p>
