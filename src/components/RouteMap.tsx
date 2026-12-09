@@ -28,17 +28,15 @@ function distKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }
   return Math.hypot(dLat, dLng);
 }
 
-function getZoomForLeg(km: number): number {
-  if (km > 600) return 5.8; // International flights: SKG <-> Milan/Bergamo
-  if (km > 180) return 8.2; // MXP -> Chamonix, CERN -> Milan
-  if (km > 50) return 9.4;  // Arnaia <-> SKG, Chamonix -> Annecy, Milan -> Bergamo
-  if (km > 15) return 10.6; // Annecy -> Saleve -> Geneva -> CERN
-  return 11.4;              // Short local hops
+function getSteadyZoomForLeg(km: number): number {
+  if (km > 500) return 6;  // International flights: Greece <-> Italy (wide European view)
+  if (km > 120) return 8;  // Milan <-> Chamonix, CERN <-> Milan (full Alpine view)
+  return 9;                // Local Alpine & Geneva stops (comfortable regional view)
 }
 
 function latOffsetForZoom(zoom: number): number {
-  // Shift camera slightly south so the active pin stays nicely above the bottom HUD
-  return 0.08 * Math.pow(2, 10 - zoom);
+  // Shift camera slightly south so the active pin sits comfortably above the bottom HUD
+  return 0.14 * Math.pow(2, 9 - zoom);
 }
 
 interface RouteOverlayProps {
@@ -86,9 +84,17 @@ function RouteOverlay({
     };
   }, [map, mapsLib, selectedStop, tourActive]);
 
-  // 2. Create progressive tour polylines ONCE while tourActive (no flicker!)
+  // 2. Create progressive tour polylines + subtle faint full-route preview ONCE while tourActive
   useEffect(() => {
     if (!map || !mapsLib || !tourActive) return;
+
+    const previewLine = new mapsLib.Polyline({
+      path: MAP_STOPS.map((s) => ({ lat: s.lat, lng: s.lng })),
+      strokeColor: '#0b2545',
+      strokeOpacity: 0.16,
+      strokeWeight: 2,
+      map,
+    });
 
     const glowLine = new mapsLib.Polyline({
       path: [],
@@ -110,6 +116,7 @@ function RouteOverlay({
     mainLineRef.current = mainLine;
 
     return () => {
+      previewLine.setMap(null);
       glowLine.setMap(null);
       mainLine.setMap(null);
       glowLineRef.current = null;
@@ -117,7 +124,7 @@ function RouteOverlay({
     };
   }, [map, mapsLib, tourActive]);
 
-  // 3. Update polyline path & smooth camera in place at 60fps
+  // 3. Update polyline path & smooth camera in place (only change zoom when integer target changes)
   useEffect(() => {
     if (!map || !tourActive) return;
 
@@ -132,7 +139,7 @@ function RouteOverlay({
     glowLineRef.current?.setPath(visitedPath);
     mainLineRef.current?.setPath(visitedPath);
 
-    const z = travelZoom ?? 10.6;
+    const z = travelZoom ?? 8;
     const rawTarget = travelPos ?? {
       lat: MAP_STOPS[tourIndex].lat,
       lng: MAP_STOPS[tourIndex].lng,
@@ -143,9 +150,9 @@ function RouteOverlay({
       lng: rawTarget.lng,
     };
 
-    // Use setCenter/setZoom directly during frame interpolation so Google Maps'
-    // internal pan queue never lags behind or overshoots the moving marker
-    map.setZoom(z);
+    if (map.getZoom() !== z) {
+      map.setZoom(z);
+    }
     map.setCenter(cameraCenter);
   }, [map, tourActive, tourIndex, travelPos, travelZoom]);
 
@@ -183,11 +190,11 @@ export function RouteMap() {
     [selectedId],
   );
 
-  // Smooth fly-through loop with adaptive zoom based on leg distance
+  // Smooth, leisurely fly-through loop with steady regional zoom (zero zoom jumps!)
   useEffect(() => {
     if (!tourActive || tourPaused) return;
 
-    const pauseMs = 2100;
+    const pauseMs = 1900;
     let rafId = 0;
 
     const timer = window.setTimeout(() => {
@@ -199,36 +206,27 @@ export function RouteMap() {
       const from = MAP_STOPS[tourIndex];
       const to = MAP_STOPS[tourIndex + 1];
       const km = distKm(from, to);
-      // Longer legs travel slightly slower so the eye comfortably tracks the Alps crossing
-      const travelMs = km > 600 ? 2600 : km > 150 ? 2200 : km > 40 ? 1700 : 1250;
-      const startZoom = travelZoom ?? 10.2;
-      const midZoom = getZoomForLeg(km);
-      const endZoom = km > 600 ? 9.4 : km > 150 ? 9.8 : 10.8;
+      // Slower, scenic line drawing so the route is easy and pleasant to follow
+      const travelMs = km > 500 ? 4200 : km > 120 ? 3200 : km > 30 ? 2600 : 2100;
+      const legZoom = getSteadyZoomForLeg(km);
+      setTravelZoom(legZoom);
 
       const start = performance.now();
 
       const animate = (now: number) => {
         const t = Math.min(1, (now - start) / travelMs);
-        // Smooth cubic ease-in-out
-        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        // Gentle sine ease-in-out for steady, cinematic gliding
+        const eased = -(Math.cos(Math.PI * t) - 1) / 2;
 
         setTravelPos({
           lat: from.lat + (to.lat - from.lat) * eased,
           lng: from.lng + (to.lng - from.lng) * eased,
         });
 
-        // Smooth parabolic zoom curve: pull out gently mid-flight, glide in on arrival
-        const zoomCurve =
-          t < 0.5
-            ? startZoom + (midZoom - startZoom) * (t * 2)
-            : midZoom + (endZoom - midZoom) * ((t - 0.5) * 2);
-        setTravelZoom(zoomCurve);
-
         if (t < 1) {
           rafId = requestAnimationFrame(animate);
         } else {
           setTravelPos(null);
-          setTravelZoom(endZoom);
           setTourIndex((i) => Math.min(MAP_STOPS.length - 1, i + 1));
         }
       };
@@ -247,7 +245,7 @@ export function RouteMap() {
     setInfoStop(null);
     setTourIndex(0);
     setTravelPos(null);
-    setTravelZoom(9.2);
+    setTravelZoom(8);
     setTourPaused(false);
     setTourActive(true);
   };
@@ -261,7 +259,7 @@ export function RouteMap() {
 
   const stepTour = (delta: number) => {
     setTravelPos(null);
-    setTravelZoom(10.6);
+    setTravelZoom(8);
     setTourIndex((i) => Math.max(0, Math.min(MAP_STOPS.length - 1, i + delta)));
   };
 
