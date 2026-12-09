@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
-import { Compass, Mountain, Bus, Sparkles } from 'lucide-react';
+import { Compass, Mountain, Bus, Sparkles, Layers } from 'lucide-react';
 import { DAY_COLORS, MAP_STOPS, type MapStop } from '../data/tripData';
 
 const DAY_FILTERS = [
@@ -73,11 +73,13 @@ function buildPopupHtml(stop: MapStop) {
 export function RouteMap() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<number, L.Marker>>(new Map());
 
   const [activeDay, setActiveDay] = useState<number>(0);
   const [selectedStopId, setSelectedStopId] = useState<number>(10); // Default highlight CERN
+  const [mapStyle, setMapStyle] = useState<'osm' | 'satellite'>('osm');
 
   const visibleStops =
     activeDay === 0 ? MAP_STOPS : MAP_STOPS.filter((s) => s.day === activeDay);
@@ -92,20 +94,43 @@ export function RouteMap() {
       scrollWheelZoom: false,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 18,
-    }).addTo(map);
-
     layerGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
     return () => {
       map.remove();
       mapRef.current = null;
+      tileLayerRef.current = null;
       layerGroupRef.current = null;
     };
   }, []);
+
+  // Switch tile layer (OSM standard vs Esri Satellite — both free, no API key required)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+
+    const tileLayer =
+      mapStyle === 'satellite'
+        ? L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+              attribution: '&copy; Esri, Maxar, Earthstar Geographics',
+              maxZoom: 18,
+            },
+          )
+        : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19,
+          });
+
+    tileLayer.addTo(map);
+    tileLayerRef.current = tileLayer;
+  }, [mapStyle]);
 
   // Re-render markers & polyline when filter changes
   useEffect(() => {
@@ -179,8 +204,37 @@ export function RouteMap() {
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600 sm:text-base">
             Πάτησε σε οποιοδήποτε σημείο στον χάρτη ή στη λίστα παρακάτω για φωτογραφία, υψόμετρο
-            και αποστάσεις. *(Τα 3 ξενοδοχεία θα προστεθούν ως επιπλέον pins μόλις οριστικοποιηθούν.)*
+            και αποστάσεις.{' '}
+            <em className="text-slate-500">
+              (Τα 3 ξενοδοχεία θα προστεθούν ως επιπλέον pins μόλις οριστικοποιηθούν.)
+            </em>
           </p>
+        </div>
+
+        {/* Map style toggle */}
+        <div className="inline-flex shrink-0 self-start rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:self-end">
+          <button
+            type="button"
+            onClick={() => setMapStyle('osm')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              mapStyle === 'osm'
+                ? 'bg-[#0b2545] text-white'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" /> Χάρτης
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapStyle('satellite')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              mapStyle === 'satellite'
+                ? 'bg-[#0b2545] text-white'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            Δορυφορικός
+          </button>
         </div>
       </div>
 
