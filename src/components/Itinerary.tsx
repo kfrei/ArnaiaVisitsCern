@@ -15,8 +15,8 @@ export function Itinerary() {
     <section id="itinerary" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-600">
-            <CalendarDays className="h-4.5 w-4.5 text-sky-500" /> Πρόγραμμα &amp; Διανυκτερεύσεις
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+            <CalendarDays className="h-5 w-5 text-slate-700 stroke-[1.35]" /> Πρόγραμμα &amp; Διανυκτερεύσεις
           </span>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0b2545] sm:text-3xl">
             3 – 7 Απριλίου 2027 (5 Ημέρες)
@@ -28,9 +28,9 @@ export function Itinerary() {
           onClick={() => agendaDialogRef.current?.showModal()}
           className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#d6c7ae] bg-[#f3ece0] px-4 py-2 text-xs font-bold text-[#4a3f32] shadow-2xs transition hover:bg-[#eadfcd] sm:self-end"
         >
-          <Atom className="h-4.5 w-4.5 text-sky-500" />
+          <Atom className="h-5 w-5 text-slate-700 stroke-[1.35]" />
           CERN Agenda (6/4 · 14:00)
-          <ZoomIn className="h-4 w-4 text-sky-500" />
+          <ZoomIn className="h-4.5 w-4.5 text-slate-700 stroke-[1.35]" />
         </button>
       </div>
 
@@ -41,7 +41,7 @@ export function Itinerary() {
             key={o.night}
             className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
           >
-            <BedDouble className="h-7 w-7 shrink-0 text-sky-500 stroke-[1.75]" />
+            <BedDouble className="h-9 w-9 shrink-0 text-slate-700 stroke-[1.25]" />
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 {o.night}ο βράδυ · {o.date}
@@ -102,7 +102,7 @@ export function Itinerary() {
                 </div>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3d7c3] bg-[#faf6ef] px-3 py-1 text-xs font-semibold text-[#4a3f32]">
-                <BedDouble className="h-4 w-4 text-sky-500" />
+                <BedDouble className="h-4.5 w-4.5 text-slate-600 stroke-[1.35]" />
                 {day.overnight}
               </span>
             </div>
