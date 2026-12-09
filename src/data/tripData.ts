@@ -368,8 +368,8 @@ export const GALLERY_GROUPS: GalleryGroup[] = [
     location: '1.100 μ. · Μπαλκόνι Γενεύης',
     day: 'Ημέρα 4',
     highlight: true,
-    youtubeId: 'e4Rcm6yDpZw',
-    videoTitle: 'Τελεφερίκ Téléphérique du Salève (2:11)',
+    youtubeId: 'lS_p3conjJo',
+    videoTitle: 'Τελεφερίκ Téléphérique du Salève',
     photos: [
       { src: '/images/places/saleve-2.jpg?v=2', caption: 'Ο σταθμός κορυφής & η καμπίνα του Téléphérique du Salève' },
       { src: '/images/places/saleve-3.jpg?v=2', caption: 'Πανοραμική θέα της Γενεύης & της Λίμνης Λεμάν (1.100 μ.)' },
