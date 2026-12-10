@@ -430,7 +430,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     items: [
       { time: 'Πρωί', title: 'Κόκκινο τρενάκι Montenvers (1.913 μ.), Mer de Glace, Παγοσπηλιά & Glaciorium' },
       { time: 'Μεσημέρι', title: 'Μετάβαση στο Annecy (~1 ώρα & 15\')' },
-      { time: 'Απόγευμα', title: '1ωρη κρουαζιέρα στη Λίμνη Annecy & Παλιά Πόλη' },
+      { time: 'Απόγευμα', title: 'Σύντομη κρουαζιέρα στη Λίμνη Annecy & Παλιά Πόλη' },
     ],
   },
   {
