@@ -469,7 +469,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     color: DAY_COLORS[5],
     items: [
       { time: 'Πρωί', title: 'Αναχώρηση από ξενοδοχείο προς αεροδρόμιο Μπέργκαμο (BGY)' },
-      { time: 'Μεσημέρι', title: 'Πτήση Ryanair BGY ➔ SKG & μεταφορά στην Αρναία' },
+      { time: 'Μεσημέρι', title: 'Πτήση Ryanair BGY ➔ Θεσσαλονίκη & επιστροφή στην Αρναία' },
     ],
   },
 ];
