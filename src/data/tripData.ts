@@ -443,7 +443,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     items: [
       { time: 'Πρωί', title: 'Πεζοπορία στο φαράγγι Gorges du Fier' },
       { time: 'Μεσημέρι', title: 'Κάστρο Menthon-Saint-Bernard & πέρασμα Col de la Forclaz (1.150 μ.)' },
-      { time: 'Απόγευμα', title: 'Ελεύθερος χρόνος στην Παλιά Πόλη του Annecy' },
+      { time: 'Απόγευμα', title: 'Περιήγηση & ξενάγηση στα κανάλια του Annecy' },
     ],
   },
   {
