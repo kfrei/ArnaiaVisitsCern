@@ -6,7 +6,7 @@ import { caps } from '../utils/text';
 import { ITINERARY_DAYS, OVERNIGHTS } from '../data/tripData';
 
 const DAY_IMAGES: Record<number, string> = {
-  1: '/images/places/chamonix-2.jpg',
+  1: '/images/places/chamonix-twilight.jpg',
   2: '/images/places/ice-cave-2.jpg',
   3: '/images/places/gorges-du-fier.jpg',
   4: '/images/places/cern-globe-sculpture.jpg',
