@@ -47,7 +47,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-100/90 drop-shadow-xs sm:mt-5 sm:text-lg">
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-balance text-slate-100/90 drop-shadow-xs sm:mt-5 sm:max-w-xl sm:text-lg">
             Η εκπαιδευτική αποστολή του Γυμνασίου Αρναίας στην καρδιά της σύγχρονης φυσικής και
             των Άλπεων.
           </p>
