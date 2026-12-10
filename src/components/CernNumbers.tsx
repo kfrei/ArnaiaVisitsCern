@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Flame, Magnet, Play, RefreshCw, Snowflake, Sparkles, Zap, X } from 'lucide-react';
-import { ClassicAtomIcon, RingIcon } from './icons';
+import { Flame, Play, RefreshCw, Snowflake, Zap, X } from 'lucide-react';
+import { ClassicAtomIcon, CollisionIcon, MagnetFieldIcon, RingIcon } from './icons';
 import { Reveal } from './Reveal';
 import { caps } from '../utils/text';
 
@@ -14,7 +14,7 @@ const STATS = [
     label: 'γύροι του δακτυλίου των 27 χλμ. το δευτερόλεπτο',
     Icon: RefreshCw,
   },
-  { value: '1 δισ.', label: 'συγκρούσεις πρωτονίων το δευτερόλεπτο', Icon: Sparkles },
+  { value: '1 δισ.', label: 'συγκρούσεις πρωτονίων το δευτερόλεπτο', Icon: CollisionIcon },
   {
     value: '5,5 τρισ. °C',
     label: 'σε συγκρούσεις ιόντων μολύβδου, πάνω από 100.000× πιο ζεστό από τον πυρήνα του Ήλιου',
@@ -23,7 +23,7 @@ const STATS = [
   {
     value: '8,3 Tesla',
     label: 'μαγνήτες πάνω από 100.000× ισχυρότεροι από το πεδίο της Γης',
-    Icon: Magnet,
+    Icon: MagnetFieldIcon,
   },
 ];
 
@@ -81,7 +81,7 @@ export function CernNumbers() {
           {STATS.map(({ value, label, Icon }, i) => (
             <Reveal key={value} delay={(i % 4) * 90}>
               <div className="flex h-full flex-col items-center rounded-3xl border border-white/10 bg-white/[0.05] px-3 py-7 text-center backdrop-blur-md transition hover:border-cyan-300/30 hover:bg-white/[0.08] sm:px-5 sm:py-9">
-                <Icon className="h-10 w-10 text-slate-200 stroke-[1.35] sm:h-12 sm:w-12" />
+                <Icon className="h-10 w-10 text-sky-400 stroke-[1.35] sm:h-12 sm:w-12" />
                 <p className="mt-5 bg-gradient-to-r from-cyan-300 to-sky-100 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-4xl">
                   {value}
                 </p>
@@ -107,8 +107,9 @@ export function CernNumbers() {
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
               <span className="absolute inset-0 flex items-center justify-center bg-[#062133]/25 transition group-hover:bg-[#062133]/10">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/40 backdrop-blur-md transition group-hover:scale-110">
-                  <Play className="ml-1 h-7 w-7 fill-white text-white" />
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#062133]/75 px-5 py-2.5 text-sm font-extrabold tracking-wide text-white shadow-xl ring-1 ring-white/30 backdrop-blur-md transition group-hover:scale-105 group-hover:bg-[#062133]/85">
+                  <Play className="h-4 w-4 fill-white text-white" />
+                  360°
                 </span>
               </span>
             </button>
