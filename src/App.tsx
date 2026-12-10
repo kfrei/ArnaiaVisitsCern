@@ -1,5 +1,6 @@
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { CountdownStrip } from './components/CountdownStrip';
 import { CernNumbers } from './components/CernNumbers';
 import { GallerySection } from './components/GallerySection';
 import { Itinerary } from './components/Itinerary';
@@ -12,6 +13,7 @@ export function App() {
       <Navbar />
       <main>
         <Hero />
+        <CountdownStrip />
         <CernNumbers />
         <GallerySection />
         <Itinerary />

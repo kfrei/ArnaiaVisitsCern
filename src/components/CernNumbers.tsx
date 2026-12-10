@@ -41,7 +41,7 @@ export function CernNumbers() {
   return (
     <section
       id="cern"
-      className="relative scroll-mt-16 overflow-hidden bg-[#062133] py-16 text-white sm:py-24"
+      className="relative scroll-mt-16 overflow-hidden bg-[#062133] pb-16 pt-10 text-white sm:pb-24 sm:pt-14"
     >
       {/* Decorative particle-collision orbits */}
       <svg

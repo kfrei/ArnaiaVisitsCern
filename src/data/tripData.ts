@@ -71,7 +71,7 @@ export const DAY_COLORS: Record<number, string> = {
   5: '#d97706',
 };
 
-export const TRIP_DEPARTURE_ISO = '2027-04-03T08:00:00+03:00';
+export const TRIP_DEPARTURE_ISO = '2027-04-03T06:00:00+03:00';
 
 export const OVERNIGHTS: OvernightStay[] = [
   { night: 1, date: 'Σάβ. 3/4', city: 'Chamonix', country: 'Γαλλία · 1.035 μ.', color: DAY_COLORS[1] },
