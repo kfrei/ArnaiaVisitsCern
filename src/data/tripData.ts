@@ -450,7 +450,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     day: 4,
     date: '6 Απριλίου 2027',
     weekday: 'Τρίτη',
-    title: 'Salève, Γενεύη & CERN ➔ Μιλάνο',
+    title: 'Salève, Γενεύη, CERN & Μιλάνο',
     overnight: 'Διανυκτέρευση: Μιλάνο',
     color: DAY_COLORS[4],
     items: [
