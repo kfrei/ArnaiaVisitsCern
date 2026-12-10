@@ -101,8 +101,8 @@ export function CernNumbers() {
               aria-label="Δες το LHC σε 360°"
             >
               <img
-                src="/images/places/cern-cms-detector.jpg"
-                alt="Ο ανιχνευτής CMS στον Μεγάλο Επιταχυντή Αδρονίων"
+                src="/images/places/cern-lhc-blue.jpg"
+                alt="Η υπόγεια σήραγγα και ο ανιχνευτής του Μεγάλου Επιταχυντή Αδρονίων (LHC)"
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
