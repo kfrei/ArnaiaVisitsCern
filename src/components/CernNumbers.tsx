@@ -139,7 +139,7 @@ export function CernNumbers() {
                   Δες το LHC σε 360°
                 </button>
                 <span className="text-xs text-slate-400">
-                  Η επίσκεψή μας: Τρίτη 6/4 · 14:00–15:30
+                  Η επίσκεψή μας: Τρίτη 6 Απριλίου
                 </span>
               </div>
             </div>

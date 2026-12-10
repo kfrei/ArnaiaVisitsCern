@@ -104,7 +104,7 @@ export function Itinerary() {
                 className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#d6c7ae] bg-white px-4 py-2.5 text-xs font-bold text-[#4a3f32] shadow-2xs transition hover:bg-[#f3ece0]"
               >
                 <ClassicAtomIcon className="h-5 w-5 text-slate-700" strokeWidth={1.4} />
-                CERN Agenda (6/4 · 14:00)
+                CERN Agenda (Τρίτη 6/4)
                 <ZoomIn className="h-4.5 w-4.5 text-slate-700 stroke-[1.35]" />
               </button>
             </div>
@@ -222,7 +222,7 @@ export function Itinerary() {
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
           <p className="text-sm font-bold text-[#0b2545]">
-            CERN Visits Agenda · 06/04/2027 — Gymnasio Arnaias (14:00–15:30)
+            CERN Visits Agenda · 06/04/2027 — Gymnasio Arnaias
           </p>
           <button
             type="button"

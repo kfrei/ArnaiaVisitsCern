@@ -6,7 +6,7 @@ const STATS = [
   { Icon: Calendar, value: '5', label: 'Ημέρες', sub: '3 – 7 Απριλίου' },
   { Icon: Users, value: '28', label: 'Μαθητές', sub: '+ 3 συνοδοί' },
   { Icon: MapPin, value: '4', label: 'Πόλεις', sub: 'Γαλλία · Ελβετία · Ιταλία' },
-  { Icon: ClassicAtomIcon, value: '27 χλμ', label: 'LHC', sub: 'CERN · Τρίτη 6/4 · 14:00' },
+  { Icon: ClassicAtomIcon, value: '27 χλμ', label: 'LHC', sub: 'CERN · Τρίτη 6/4' },
 ];
 
 export function Hero() {
