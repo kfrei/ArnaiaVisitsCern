@@ -415,7 +415,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     overnight: 'Διανυκτέρευση: Chamonix',
     color: DAY_COLORS[1],
     items: [
-      { time: 'Πτήση', title: 'Θεσσαλονίκη (SKG) ➔ Μιλάνο Μαλπένσα (MXP) με Aegean' },
+      { time: '09:50', title: 'Πτήση Θεσσαλονίκη (SKG) ➔ Μιλάνο Μαλπένσα (MXP) με Aegean' },
       { time: '~3,5 ώρ.', title: 'Οδική μετάβαση προς Chamonix (σήραγγα Mont Blanc)' },
       { time: 'Απόγευμα', title: 'Τακτοποίηση & βόλτα στο κέντρο του Chamonix' },
     ],
