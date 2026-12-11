@@ -72,7 +72,7 @@ dialog[open]::backdrop {
   }
 }
 .hero-kenburns {
-  animation: kenburns 36s ease-in-out infinite alternate;
+  animation: kenburns 28s ease-in-out infinite alternate;
   transform-origin: 72% 62%;
   will-change: transform;
 }
