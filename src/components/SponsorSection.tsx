@@ -137,8 +137,8 @@ export function SponsorSection() {
                     Founded in 1912, <strong className="text-white">Fluor Corporation</strong> is a
                     global leader in engineering, procurement, and construction, delivering complex
                     energy, infrastructure, and advanced technology projects across six continents
-                    with a long-standing commitment to STEM education. As soon as they heard we were
-                    looking for sponsors, they responded immediately, believing deeply in giving
+                    with a long-standing commitment to STEM education. When they received our sponsorship
+                    request, they responded immediately, believing deeply in giving
                     teenage students the opportunity to experience CERN firsthand.
                   </>
                 ) : (
@@ -146,8 +146,7 @@ export function SponsorSection() {
                     Η <strong className="text-white">Fluor Corporation</strong>, ένας από τους
                     κορυφαίους ομίλους μηχανικής, σχεδιασμού και κατασκευών παγκοσμίως από το 1912,
                     υλοποιεί σύνθετα έργα ενέργειας, υποδομών και προηγμένης τεχνολογίας σε έξι
-                    ηπείρους και στηρίζει διαχρονικά την εκπαίδευση STEM. Όταν άκουσαν ότι
-                    αναζητούμε χορηγούς, ανταποκρίθηκαν αμέσως στο αίτημά μας, θεωρώντας πολύ
+                    ηπείρους και στηρίζει διαχρονικά την εκπαίδευση STEM. Όταν δέχθηκαν το αίτημά μας για χορηγία, ανταποκρίθηκαν αμέσως, θεωρώντας πολύ
                     σημαντικό να προσφέρουν σε έφηβους μαθητές και μαθήτριες τη δυνατότητα να
                     επισκεφθούν από κοντά το CERN.
                   </>
