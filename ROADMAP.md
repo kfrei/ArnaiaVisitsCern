@@ -1,7 +1,8 @@
 # Roadmap — Εκπαιδευτική Επίσκεψη Γυμνασίου Αρναίας στο CERN 2027
 
-**Τεχνολογίες:** React + TypeScript (Vite), Tailwind CSS, Leaflet (διαδραστικοί χάρτες), Firebase Hosting (και αργότερα Firebase Auth, Cloud Firestore & Firebase Storage).  
-**Βασικές Αρχές Σχεδιασμού:** Mobile-first, γρήγορη φόρτωση, καθαρή αισθητική, εύκολη πλοήγηση για γονείς και μαθητές από κινητό.
+**Τεχνολογίες:** React + TypeScript (Vite), Tailwind CSS, Google Maps Platform (`@vis.gl/react-google-maps`), Firebase Hosting (και αργότερα Firebase Auth, Cloud Firestore & Firebase Storage).  
+**Βασικές Αρχές Σχεδιασμού:** Mobile-first, γρήγορη φόρτωση, καθαρή αισθητική, εύκολη πλοήγηση για γονείς και μαθητές από κινητό.  
+**Κανόνας Διγλωσσίας (GR / EN):** Κάθε αλλαγή, νέα ενότητα ή κείμενο που προστίθεται στην εφαρμογή υλοποιείται **υποχρεωτικά και στα Ελληνικά (`el`) και στα Αγγλικά (`en`)** (`src/context/LanguageContext.tsx`, `src/data/tripData.ts` & `src/data/tripDataEn.ts`).
 
 ---
 

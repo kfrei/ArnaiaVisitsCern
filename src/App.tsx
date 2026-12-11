@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { CountdownStrip } from './components/CountdownStrip';
 import { CernNumbers } from './components/CernNumbers';
+import { SponsorSection } from './components/SponsorSection';
 import { GallerySection } from './components/GallerySection';
 import { Itinerary } from './components/Itinerary';
 import { RouteMap } from './components/RouteMap';
@@ -17,6 +18,7 @@ export function App() {
           <Hero />
           <CountdownStrip />
           <CernNumbers />
+          <SponsorSection />
           <GallerySection />
           <Itinerary />
           <RouteMap />
