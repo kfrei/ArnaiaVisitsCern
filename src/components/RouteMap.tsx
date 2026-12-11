@@ -23,7 +23,9 @@ import {
 } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 import { caps } from '../utils/text';
-import { ITINERARY_DAYS, MAP_STOPS, type MapStop } from '../data/tripData';
+import { MAP_STOPS, type MapStop } from '../data/tripData';
+import { getTripData } from '../data/tripDataEn';
+import { useLanguage } from '../context/LanguageContext';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
@@ -39,6 +41,11 @@ const SHORT_WEEKDAY: Record<string, string> = {
   Δευτέρα: 'Δευ',
   Τρίτη: 'Τρί',
   Τετάρτη: 'Τετ',
+  Saturday: 'Sat',
+  Sunday: 'Sun',
+  Monday: 'Mon',
+  Tuesday: 'Tue',
+  Wednesday: 'Wed',
 };
 
 // ---------- Geometry helpers ----------
@@ -247,6 +254,8 @@ function RouteLayer({ progress }: { progress: { seg: number; t: number } | null 
 // ---------- Main experience ----------
 
 function RouteExperience() {
+  const { lang, isEn } = useLanguage();
+  const { mapStops, itineraryDays } = getTripData(lang);
   const map = useMap();
   const coreLib = useMapsLibrary('core');
 
@@ -488,7 +497,6 @@ function RouteExperience() {
     : null;
 
   const cardIdx = travel ? (travel.reverse ? travel.seg : travel.seg + 1) : idx;
-  const cardStop = cardIdx !== null ? MAP_STOPS[cardIdx] : null;
   const isTraveling = Boolean(travel);
 
   // Keep the active stop visible in the side list & mobile chips
@@ -514,27 +522,39 @@ function RouteExperience() {
 
   const stopsByDay = useMemo(
     () =>
-      ITINERARY_DAYS.map((d) => ({
+      itineraryDays.map((d) => ({
         day: d,
-        stops: MAP_STOPS.map((s, i) => ({ s, i })).filter(({ s }) => s.day === d.day),
+        stops: mapStops.map((s, i) => ({ s, i })).filter(({ s }) => s.day === d.day),
       })),
-    [],
+    [itineraryDays, mapStops],
   );
 
   const playLabel = playing
-    ? 'Παύση'
+    ? isEn
+      ? 'Pause'
+      : 'Παύση'
     : touring && idx !== null && idx < LAST
-      ? 'Συνέχεια'
-      : 'Παίξε τη διαδρομή';
+      ? isEn
+        ? 'Resume'
+        : 'Συνέχεια'
+      : isEn
+        ? 'Play route'
+        : 'Παίξε τη διαδρομή';
+
+  const localizedCardStop = cardIdx !== null ? mapStops[cardIdx] : null;
 
   return (
     <div className="mt-8 grid gap-4 lg:grid-cols-12 lg:gap-5">
       {/* Desktop: stops list */}
       <aside className="hidden h-[640px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] lg:col-span-4 lg:flex">
         <div className="border-b border-white/10 px-5 py-4">
-          <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">{caps('Στάσεις')}</p>
+          <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">
+            {isEn ? 'STOPS' : caps('Στάσεις')}
+          </p>
           <p className="mt-0.5 text-sm text-slate-300">
-            {MAP_STOPS.length} σημεία · 5 ημέρες · πάτησε για εστίαση
+            {isEn
+              ? `${mapStops.length} stops · 5 days · click to focus`
+              : `${mapStops.length} σημεία · 5 ημέρες · πάτησε για εστίαση`}
           </p>
         </div>
         <div
@@ -544,7 +564,9 @@ function RouteExperience() {
           {stopsByDay.map(({ day, stops }) => (
             <div key={day.day} className="mb-3">
               <p className="px-2 pb-1.5 pt-2 text-[11px] font-bold tracking-wider text-slate-400">
-                {caps(`Ημέρα ${day.day} · ${SHORT_WEEKDAY[day.weekday] ?? day.weekday} ${day.date.split(' ')[0]}/4`)}
+                {caps(
+                  `${isEn ? 'Day' : 'Ημέρα'} ${day.day} · ${SHORT_WEEKDAY[day.weekday] ?? day.weekday} ${day.date.split(' ')[0]}/4`,
+                )}
               </p>
               {stops.map(({ s, i }) => {
                 const active = cardIdx === i;
@@ -609,7 +631,7 @@ function RouteExperience() {
         >
           <RouteLayer progress={progress} />
 
-          {MAP_STOPS.map((s, i) => {
+          {mapStops.map((s, i) => {
             const active = cardIdx === i && !isTraveling;
             if (RETURN_DUPLICATE_IDS.has(s.id) && !active) return null;
             const upcoming = touring && idx !== null && i > idx;
@@ -683,7 +705,7 @@ function RouteExperience() {
               className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-2.5 text-xs font-bold text-[#062133] shadow-lg backdrop-blur-md transition hover:bg-white active:scale-95"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Επισκόπηση
+              {isEn ? 'Overview' : 'Επισκόπηση'}
             </button>
           )}
         </div>
@@ -699,13 +721,13 @@ function RouteExperience() {
               }`}
             >
               {t === 'roadmap' && <Layers className="h-3 w-3" />}
-              {t === 'roadmap' ? 'Χάρτης' : 'Δορυφόρος'}
+              {t === 'roadmap' ? (isEn ? 'Map' : 'Χάρτης') : isEn ? 'Satellite' : 'Δορυφόρος'}
             </button>
           ))}
         </div>
 
         {/* Floating glass stop card */}
-        {cardStop && (
+        {localizedCardStop && (
           <div className="absolute inset-x-3 bottom-3 z-10 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[390px]">
             <div className="overflow-hidden rounded-3xl border border-white/50 bg-white/85 shadow-2xl backdrop-blur-xl">
               {touring && (
@@ -720,26 +742,32 @@ function RouteExperience() {
               )}
               <div className="flex gap-3 p-3">
                 <img
-                  key={cardStop.image}
-                  src={cardStop.image}
-                  alt={cardStop.title}
+                  key={localizedCardStop.image}
+                  src={localizedCardStop.image}
+                  alt={localizedCardStop.title}
                   className="h-20 w-24 shrink-0 animate-[lightboxZoomIn_0.3s_ease-out] rounded-2xl object-cover sm:h-24 sm:w-28"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[10px] font-bold tracking-wider text-sky-700">
-                    {isTraveling ? caps('Καθ’ οδόν προς') : caps(cardStop.dayLabel)}
+                    {isTraveling
+                      ? isEn
+                        ? 'EN ROUTE TO'
+                        : caps('Καθ’ οδόν προς')
+                      : caps(localizedCardStop.dayLabel)}
                   </p>
                   <h3 className="mt-0.5 line-clamp-2 text-[15px] font-extrabold leading-snug text-[#062133]">
-                    {cardStop.title}
+                    {localizedCardStop.title}
                   </h3>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">{cardStop.routeInfo}</p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
+                    {localizedCardStop.routeInfo}
+                  </p>
                   <div className="mt-1.5 flex items-center gap-3 text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1">
                       <Mountain className="h-3.5 w-3.5 stroke-[1.5]" />
-                      {cardStop.altitude}
+                      {localizedCardStop.altitude}
                     </span>
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${cardStop.lat},${cardStop.lng}`}
+                      href={`https://www.google.com/maps/search/?api=1&query=${localizedCardStop.lat},${localizedCardStop.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-bold text-sky-700 hover:underline"
@@ -752,7 +780,7 @@ function RouteExperience() {
                   <button
                     type="button"
                     onClick={overview}
-                    aria-label="Κλείσιμο"
+                    aria-label={isEn ? 'Close' : 'Κλείσιμο'}
                     className="self-start rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                   >
                     <X className="h-4 w-4" />
@@ -761,14 +789,16 @@ function RouteExperience() {
               </div>
               <div className="flex items-center justify-between border-t border-slate-200/70 px-3 py-2">
                 <span className="text-[11px] font-semibold text-slate-500">
-                  Στάση {(cardIdx ?? 0) + 1} από {MAP_STOPS.length}
+                  {isEn
+                    ? `Stop ${(cardIdx ?? 0) + 1} of ${mapStops.length}`
+                    : `Στάση ${(cardIdx ?? 0) + 1} από ${mapStops.length}`}
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => step(-1)}
                     disabled={isTraveling || (idx ?? 0) <= 0}
-                    aria-label="Προηγούμενη στάση"
+                    aria-label={isEn ? 'Previous stop' : 'Προηγούμενη στάση'}
                     className="rounded-full p-2 text-[#062133] transition hover:bg-slate-100 disabled:opacity-30"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -776,7 +806,7 @@ function RouteExperience() {
                   <button
                     type="button"
                     onClick={playing ? pause : play}
-                    aria-label={playing ? 'Παύση' : 'Αναπαραγωγή'}
+                    aria-label={playing ? (isEn ? 'Pause' : 'Παύση') : isEn ? 'Play' : 'Αναπαραγωγή'}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-[#062133] text-white transition hover:bg-[#0b3350]"
                   >
                     {playing ? (
@@ -789,7 +819,7 @@ function RouteExperience() {
                     type="button"
                     onClick={() => step(1)}
                     disabled={isTraveling || (idx ?? 0) >= LAST}
-                    aria-label="Επόμενη στάση"
+                    aria-label={isEn ? 'Next stop' : 'Επόμενη στάση'}
                     className="rounded-full p-2 text-[#062133] transition hover:bg-slate-100 disabled:opacity-30"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -806,7 +836,7 @@ function RouteExperience() {
         ref={chipsRef}
         className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
       >
-        {MAP_STOPS.map((s, i) => {
+        {mapStops.map((s, i) => {
           const active = cardIdx === i;
           return (
             <button
@@ -833,33 +863,38 @@ function RouteExperience() {
 }
 
 export function RouteMap() {
+  const { isEn } = useLanguage();
+  const routeCities = isEn
+    ? ['Arnaia', 'Thessaloniki', 'Milan', 'Chamonix', 'Annecy', 'CERN', 'Milan', 'Thessaloniki', 'Arnaia']
+    : ['Αρναία', 'Θεσσαλονίκη', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'Θεσσαλονίκη', 'Αρναία'];
+
   return (
     <section id="map" className="scroll-mt-16 bg-[#062133] py-16 text-white sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">{caps('Η διαδρομή')}</p>
+        <p className="text-xs font-bold tracking-[0.2em] text-cyan-300">
+          {isEn ? 'THE ROUTE' : caps('Η διαδρομή')}
+        </p>
         <h2 className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
-          {['Αρναία', 'Θεσσαλονίκη', 'Μιλάνο', 'Chamonix', 'Annecy', 'CERN', 'Μιλάνο', 'Θεσσαλονίκη', 'Αρναία'].map(
-            (city, i) => (
-              <span key={`${city}-${i}`} className="inline-flex items-center gap-2">
-                {i > 0 && (
-                  <span aria-hidden="true" className="inline-flex items-center gap-0.5">
-                    <span className="h-1 w-1 rounded-full bg-cyan-400/70" />
-                    <span className="h-[2px] w-2.5 rounded-full bg-gradient-to-r from-cyan-400/70 to-sky-400/70" />
-                    <span className="h-1 w-1 rounded-full bg-sky-400/70" />
-                  </span>
-                )}
-                <span
-                  className={
-                    city === 'CERN'
-                      ? 'rounded-lg bg-cyan-400/15 px-2 py-0.5 text-cyan-300 ring-1 ring-cyan-400/40'
-                      : ''
-                  }
-                >
-                  {city}
+          {routeCities.map((city, i) => (
+            <span key={`${city}-${i}`} className="inline-flex items-center gap-2">
+              {i > 0 && (
+                <span aria-hidden="true" className="inline-flex items-center gap-0.5">
+                  <span className="h-1 w-1 rounded-full bg-cyan-400/70" />
+                  <span className="h-[2px] w-2.5 rounded-full bg-gradient-to-r from-cyan-400/70 to-sky-400/70" />
+                  <span className="h-1 w-1 rounded-full bg-sky-400/70" />
                 </span>
+              )}
+              <span
+                className={
+                  city === 'CERN'
+                    ? 'rounded-lg bg-cyan-400/15 px-2 py-0.5 text-cyan-300 ring-1 ring-cyan-400/40'
+                    : ''
+                }
+              >
+                {city}
               </span>
-            ),
-          )}
+            </span>
+          ))}
         </h2>
 
         {GOOGLE_MAPS_API_KEY ? (
@@ -868,7 +903,7 @@ export function RouteMap() {
           </APIProvider>
         ) : (
           <div className="mt-8 flex h-64 items-center justify-center rounded-3xl bg-white/5 text-sm text-slate-300">
-            Ορίστε το VITE_GOOGLE_MAPS_API_KEY.
+            {isEn ? 'Please set VITE_GOOGLE_MAPS_API_KEY.' : 'Ορίστε το VITE_GOOGLE_MAPS_API_KEY.'}
           </div>
         )}
       </div>

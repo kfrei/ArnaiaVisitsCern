@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TRIP_DEPARTURE_ISO } from '../data/tripData';
 import { caps } from '../utils/text';
+import { useLanguage } from '../context/LanguageContext';
 
 interface TimeLeft {
   days: number;
@@ -26,6 +27,7 @@ function computeTimeLeft(): TimeLeft {
 }
 
 export function CountdownStrip() {
+  const { isEn } = useLanguage();
   const [time, setTime] = useState<TimeLeft>(computeTimeLeft);
 
   useEffect(() => {
@@ -34,10 +36,10 @@ export function CountdownStrip() {
   }, []);
 
   const units = [
-    { value: String(time.days), label: 'Ημέρες' },
-    { value: String(time.hours).padStart(2, '0'), label: 'Ώρες' },
-    { value: String(time.minutes).padStart(2, '0'), label: 'Λεπτά' },
-    { value: String(time.seconds).padStart(2, '0'), label: 'Δευτ.' },
+    { value: String(time.days), label: isEn ? 'Days' : 'Ημέρες' },
+    { value: String(time.hours).padStart(2, '0'), label: isEn ? 'Hours' : 'Ώρες' },
+    { value: String(time.minutes).padStart(2, '0'), label: isEn ? 'Minutes' : 'Λεπτά' },
+    { value: String(time.seconds).padStart(2, '0'), label: isEn ? 'Sec' : 'Δευτ.' },
   ];
 
   return (
@@ -50,7 +52,13 @@ export function CountdownStrip() {
 
       <div className="relative mx-auto max-w-2xl px-4 sm:px-6">
         <p className="text-center text-[11px] font-bold tracking-[0.24em] text-cyan-200/85 sm:text-xs">
-          {time.done ? caps('Η αποστολή ξεκίνησε') : caps('3 Απριλίου 2027')}
+          {time.done
+            ? isEn
+              ? 'THE MISSION HAS BEGUN'
+              : caps('Η αποστολή ξεκίνησε')
+            : isEn
+              ? '3 APRIL 2027'
+              : caps('3 Απριλίου 2027')}
         </p>
 
         <div className="mt-4 flex items-center justify-center gap-1.5 sm:gap-3.5">

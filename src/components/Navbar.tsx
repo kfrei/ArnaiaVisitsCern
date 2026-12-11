@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
-
-const NAV_LINKS = [
-  { href: '#cern', label: 'CERN', icon: ClassicAtomIcon },
-  { href: '#gallery', label: 'Προορισμοί', icon: Camera },
-  { href: '#itinerary', label: 'Πρόγραμμα', icon: CalendarDays },
-  { href: '#map', label: 'Διαδρομή', icon: Compass },
-];
+import { useLanguage } from '../context/LanguageContext';
 
 export function Navbar() {
+  const { lang, setLang, isEn } = useLanguage();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const navLinks = [
+    { href: '#cern', label: 'CERN', icon: ClassicAtomIcon },
+    { href: '#gallery', label: isEn ? 'Destinations' : 'Προορισμοί', icon: Camera },
+    { href: '#itinerary', label: isEn ? 'Itinerary' : 'Πρόγραμμα', icon: CalendarDays },
+    { href: '#map', label: isEn ? 'Route' : 'Διαδρομή', icon: Compass },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -22,6 +24,51 @@ export function Navbar() {
 
   // Transparent glass over the hero; solid white once the page scrolls (or menu opens)
   const solid = scrolled || open;
+
+  const langToggle = (
+    <div
+      role="group"
+      aria-label={isEn ? 'Language switcher' : 'Επιλογή γλώσσας'}
+      className={`inline-flex items-center rounded-full border p-0.5 text-[11px] font-extrabold tracking-wide ${
+        solid
+          ? 'border-slate-200 bg-slate-100/90 text-slate-600'
+          : 'border-white/25 bg-white/10 text-white/85 backdrop-blur-md'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => setLang('el')}
+        aria-pressed={lang === 'el'}
+        className={`rounded-full px-2.5 py-1 transition ${
+          lang === 'el'
+            ? solid
+              ? 'bg-[#062133] text-white shadow-xs'
+              : 'bg-white text-[#062133] shadow-xs'
+            : solid
+              ? 'hover:text-[#062133]'
+              : 'hover:text-white'
+        }`}
+      >
+        GR
+      </button>
+      <button
+        type="button"
+        onClick={() => setLang('en')}
+        aria-pressed={lang === 'en'}
+        className={`rounded-full px-2.5 py-1 transition ${
+          lang === 'en'
+            ? solid
+              ? 'bg-[#062133] text-white shadow-xs'
+              : 'bg-white text-[#062133] shadow-xs'
+            : solid
+              ? 'hover:text-[#062133]'
+              : 'hover:text-white'
+        }`}
+      >
+        EN
+      </button>
+    </div>
+  );
 
   return (
     <header
@@ -46,7 +93,7 @@ export function Navbar() {
                 solid ? 'text-[#0b2545]' : 'text-white'
               }`}
             >
-              CERN &amp; Άλπεις{' '}
+              {isEn ? 'CERN & Alps' : 'CERN & Άλπεις'}{' '}
               <span className={solid ? 'text-sky-600' : 'text-cyan-300'}>2027</span>
             </p>
             <p
@@ -54,49 +101,55 @@ export function Navbar() {
                 solid ? 'text-slate-500' : 'text-slate-300'
               }`}
             >
-              Γυμνάσιο Αρναίας
+              {isEn ? 'Arnaia High School' : 'Γυμνάσιο Αρναίας'}
             </p>
           </div>
         </a>
 
-        <nav aria-label="Κύρια πλοήγηση" className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                solid
-                  ? 'text-slate-600 hover:bg-slate-100 hover:text-[#0b2545]'
-                  : 'text-white/90 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        <div className="hidden items-center gap-3 md:flex">
+          <nav aria-label={isEn ? 'Main navigation' : 'Κύρια πλοήγηση'} className="flex items-center gap-1">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+                  solid
+                    ? 'text-slate-600 hover:bg-slate-100 hover:text-[#0b2545]'
+                    : 'text-white/90 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          {langToggle}
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          aria-label="Άνοιγμα μενού"
-          className={`inline-flex items-center justify-center rounded-xl border p-2 md:hidden ${
-            solid
-              ? 'border-slate-200 text-slate-700 hover:bg-slate-100'
-              : 'border-white/25 text-white hover:bg-white/10'
-          }`}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {langToggle}
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-label={isEn ? 'Toggle menu' : 'Άνοιγμα μενού'}
+            className={`inline-flex items-center justify-center rounded-xl border p-2 ${
+              solid
+                ? 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                : 'border-white/25 text-white hover:bg-white/10'
+            }`}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {open && (
         <nav
-          aria-label="Πλοήγηση κινητού"
+          aria-label={isEn ? 'Mobile navigation' : 'Πλοήγηση κινητού'}
           className="border-t border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden"
         >
           <div className="grid grid-cols-2 gap-2">
-            {NAV_LINKS.map(({ href, label, icon: Icon }) => (
+            {navLinks.map(({ href, label, icon: Icon }) => (
               <a
                 key={href}
                 href={href}

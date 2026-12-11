@@ -9,11 +9,13 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import { GALLERY_GROUPS, type GalleryGroup } from '../data/tripData';
+import type { GalleryGroup } from '../data/tripData';
+import { getTripData } from '../data/tripDataEn';
 import { Reveal } from './Reveal';
 import { caps } from '../utils/text';
+import { useLanguage } from '../context/LanguageContext';
 
-const ZONE_SUMMARIES: Record<string, string> = {
+const ZONE_SUMMARIES_EL: Record<string, string> = {
   chamonix:
     'Αλπικό χωριό στους πρόποδες του Mont Blanc, της ψηλότερης κορυφής της Δυτικής Ευρώπης.',
   'ice-cave':
@@ -32,38 +34,70 @@ const ZONE_SUMMARIES: Record<string, string> = {
     'Επίσημη εκπαιδευτική επίσκεψη στο Science Gateway, εργαστήριο φυσικής και διαδραστικές εκθέσεις.',
 };
 
+const ZONE_SUMMARIES_EN: Record<string, string> = {
+  chamonix:
+    'A classic alpine town nestled at the foot of Mont Blanc, Western Europe\'s highest peak.',
+  'ice-cave':
+    'Ride the historic red Montenvers cogwheel train to 1,913 m and step inside the carved glacier cave.',
+  annecy:
+    'The "Venice of the Alps" with crystal-clear turquoise lake waters, medieval canals, and Old Town charm.',
+  gorges:
+    'Walk suspended footbridges 25 meters above the rushing river inside a dramatic limestone canyon.',
+  'menthon-forclaz':
+    'A fairytale 10th-century hilltop castle paired with sweeping panoramas over Lake Annecy from 1,150 m.',
+  saleve:
+    'Ascend by cable car to the "Balcony of Geneva" for 360° views across Lake Léman and Mont Blanc.',
+  geneva:
+    'Home to the iconic Jet d\'Eau fountain, the Flower Clock, and Place des Nations at the United Nations.',
+  cern:
+    'Official educational visit to CERN Science Gateway with a hands-on physics lab and interactive exhibitions.',
+};
+
 /** Bento tile order + spans (mobile: 2 cols, desktop: 4 cols, dense flow fills every cell). */
-const BENTO_LAYOUT: { id: string; span: string; short: string }[] = [
-  { id: 'cern', span: 'col-span-2 row-span-2', short: 'CERN Science Gateway' },
-  { id: 'ice-cave', span: 'row-span-2', short: 'Παγοσπηλιά Mer de Glace' },
-  { id: 'chamonix', span: '', short: 'Chamonix' },
-  { id: 'gorges', span: '', short: 'Gorges du Fier' },
-  { id: 'annecy', span: 'col-span-2', short: 'Annecy' },
-  { id: 'menthon-forclaz', span: 'lg:col-span-2', short: 'Κάστρο Menthon' },
-  { id: 'saleve', span: 'lg:col-span-2', short: 'Τελεφερίκ Salève' },
-  { id: 'geneva', span: 'col-span-2', short: 'Γενεύη' },
+const BENTO_LAYOUT: { id: string; span: string; shortEl: string; shortEn: string }[] = [
+  { id: 'cern', span: 'col-span-2 row-span-2', shortEl: 'CERN Science Gateway', shortEn: 'CERN Science Gateway' },
+  { id: 'ice-cave', span: 'row-span-2', shortEl: 'Παγοσπηλιά Mer de Glace', shortEn: 'Mer de Glace Ice Cave' },
+  { id: 'chamonix', span: '', shortEl: 'Chamonix', shortEn: 'Chamonix' },
+  { id: 'gorges', span: '', shortEl: 'Gorges du Fier', shortEn: 'Gorges du Fier' },
+  { id: 'annecy', span: 'col-span-2', shortEl: 'Annecy', shortEn: 'Annecy' },
+  { id: 'menthon-forclaz', span: 'lg:col-span-2', shortEl: 'Κάστρο Menthon', shortEn: 'Menthon Castle' },
+  { id: 'saleve', span: 'lg:col-span-2', shortEl: 'Τελεφερίκ Salève', shortEn: 'Salève Cable Car' },
+  { id: 'geneva', span: 'col-span-2', shortEl: 'Γενεύη', shortEn: 'Geneva' },
 ];
 
 export function GallerySection() {
-  const [lightbox, setLightbox] = useState<{ group: GalleryGroup; index: number } | null>(null);
-  const [activeVideo, setActiveVideo] = useState<GalleryGroup | null>(null);
+  const { lang, isEn } = useLanguage();
+  const { galleryGroups } = getTripData(lang);
+  const summaries = isEn ? ZONE_SUMMARIES_EN : ZONE_SUMMARIES_EL;
+
+  const [lightbox, setLightbox] = useState<{ groupId: string; index: number } | null>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const videoDialogRef = useRef<HTMLDialogElement | null>(null);
 
   const openLightbox = (group: GalleryGroup, startIndex: number) => {
-    setLightbox({ group, index: startIndex });
+    setLightbox({ groupId: group.id, index: startIndex });
     dialogRef.current?.showModal();
   };
 
   const openVideo = (group: GalleryGroup) => {
-    setActiveVideo(group);
+    setActiveVideoId(group.id);
     videoDialogRef.current?.showModal();
   };
+
+  const lightboxGroup = lightbox
+    ? galleryGroups.find((g) => g.id === lightbox.groupId) ?? null
+    : null;
+  const activeVideo = activeVideoId
+    ? galleryGroups.find((g) => g.id === activeVideoId) ?? null
+    : null;
 
   const stepLightbox = (delta: number) => {
     setLightbox((prev) => {
       if (!prev) return null;
-      const total = prev.group.photos.length;
+      const g = galleryGroups.find((x) => x.id === prev.groupId);
+      if (!g) return null;
+      const total = g.photos.length;
       return { ...prev, index: (prev.index + delta + total) % total };
     });
   };
@@ -76,9 +110,9 @@ export function GallerySection() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightbox]);
+  }, [lightbox, galleryGroups]);
 
-  const activePhoto = lightbox ? lightbox.group.photos[lightbox.index] : null;
+  const activePhoto = lightboxGroup && lightbox ? lightboxGroup.photos[lightbox.index] : null;
 
   return (
     <section id="gallery" className="scroll-mt-16">
@@ -87,17 +121,18 @@ export function GallerySection() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <p className="text-xs font-bold tracking-[0.2em] text-slate-500">
-              {caps('Οι προορισμοί μας')}
+              {isEn ? 'OUR DESTINATIONS' : caps('Οι προορισμοί μας')}
             </p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#062133] sm:text-4xl">
-              8 μέρη που θα ζήσουμε
+              {isEn ? '8 places we will experience' : '8 μέρη που θα ζήσουμε'}
             </h2>
           </Reveal>
 
           <div className="mt-8 grid grid-flow-dense auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4">
-            {BENTO_LAYOUT.map(({ id, span, short }, i) => {
-              const group = GALLERY_GROUPS.find((g) => g.id === id);
+            {BENTO_LAYOUT.map(({ id, span, shortEl, shortEn }, i) => {
+              const group = galleryGroups.find((g) => g.id === id);
               if (!group) return null;
+              const short = isEn ? shortEn : shortEl;
               const dayTag = group.day.split('·')[0].trim();
               return (
                 <Reveal key={id} delay={i * 60} className={`${span} h-full`}>
@@ -114,14 +149,14 @@ export function GallerySection() {
                     {/* Whole tile scrolls to the detailed zone */}
                     <a
                       href={`#zone-${id}`}
-                      aria-label={`${short} — δες φωτογραφίες`}
+                      aria-label={isEn ? `${short} — view photos` : `${short} — δες φωτογραφίες`}
                       className="absolute inset-0 z-10"
                     />
 
                     <button
                       type="button"
                       onClick={() => openVideo(group)}
-                      aria-label={`Βίντεο: ${short}`}
+                      aria-label={isEn ? `Video: ${short}` : `Βίντεο: ${short}`}
                       className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/40 backdrop-blur-md transition hover:scale-110 hover:bg-white/30"
                     >
                       <Play className="ml-0.5 h-4 w-4 fill-white text-white" />
@@ -145,13 +180,13 @@ export function GallerySection() {
 
       {/* Alternating Split Editorial Destination Zones */}
       <div>
-        {GALLERY_GROUPS.map((group, zoneIdx) => {
+        {galleryGroups.map((group, zoneIdx) => {
           const isDark = Boolean(group.highlight);
           const isTinted = !isDark && zoneIdx % 2 === 1;
           const isFour = group.photos.length >= 4;
           const isReversed = zoneIdx % 2 === 1;
           const indexNum = String(zoneIdx + 1).padStart(2, '0');
-          const summary = ZONE_SUMMARIES[group.id];
+          const summary = summaries[group.id];
 
           const getPhotoSpan = (photoIdx: number) => {
             if (isFour) {
@@ -254,7 +289,7 @@ export function GallerySection() {
                         }`}
                       >
                         <Play className="h-3.5 w-3.5 fill-current" />
-                        Δες Βίντεο
+                        {isEn ? 'Watch Video' : 'Δες Βίντεο'}
                       </button>
                     </div>
 
@@ -267,12 +302,12 @@ export function GallerySection() {
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <Camera className="h-4 w-4 stroke-[1.35]" />
-                        {group.photos.length} Φωτογραφίες
+                        {group.photos.length} {isEn ? 'Photos' : 'Φωτογραφίες'}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1.5">
                         <Film className="h-4 w-4 stroke-[1.35]" />
-                        1 Βίντεο
+                        {isEn ? '1 Video' : '1 Βίντεο'}
                       </span>
                     </div>
                   </Reveal>
@@ -336,19 +371,19 @@ export function GallerySection() {
         }}
         className="m-auto max-h-[92vh] w-[94vw] max-w-5xl overflow-hidden rounded-3xl bg-[#062133] p-0 text-white shadow-2xl ring-1 ring-white/15"
       >
-        {lightbox && activePhoto && (
+        {lightbox && lightboxGroup && activePhoto && (
           <div>
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                  {caps(lightbox.group.day)} · {lightbox.index + 1} / {lightbox.group.photos.length}
+                  {caps(lightboxGroup.day)} · {lightbox.index + 1} / {lightboxGroup.photos.length}
                 </p>
-                <h3 className="text-base font-extrabold text-white">{lightbox.group.title}</h3>
+                <h3 className="text-base font-extrabold text-white">{lightboxGroup.title}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                aria-label="Κλείσιμο"
+                aria-label={isEn ? 'Close' : 'Κλείσιμο'}
                 className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -362,12 +397,12 @@ export function GallerySection() {
                 alt={activePhoto.caption}
                 className="max-h-[68vh] w-full animate-[lightboxZoomIn_0.25s_ease-out] object-contain"
               />
-              {lightbox.group.photos.length > 1 && (
+              {lightboxGroup.photos.length > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={() => stepLightbox(-1)}
-                    aria-label="Προηγούμενη"
+                    aria-label={isEn ? 'Previous' : 'Προηγούμενη'}
                     className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#062133] shadow-lg transition hover:scale-105 hover:bg-white"
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -375,7 +410,7 @@ export function GallerySection() {
                   <button
                     type="button"
                     onClick={() => stepLightbox(1)}
-                    aria-label="Επόμενη"
+                    aria-label={isEn ? 'Next' : 'Επόμενη'}
                     className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#062133] shadow-lg transition hover:scale-105 hover:bg-white"
                   >
                     <ChevronRight className="h-5 w-5" />
@@ -387,7 +422,7 @@ export function GallerySection() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3.5">
               <p className="text-sm font-semibold text-slate-100">{activePhoto.caption}</p>
               <div className="flex gap-1.5">
-                {lightbox.group.photos.map((p, i) => (
+                {lightboxGroup.photos.map((p, i) => (
                   <button
                     key={p.src + i}
                     type="button"
@@ -410,7 +445,7 @@ export function GallerySection() {
       {/* Lazy-Loaded YouTube Video Modal */}
       <dialog
         ref={videoDialogRef}
-        onClose={() => setActiveVideo(null)}
+        onClose={() => setActiveVideoId(null)}
         onClick={(e) => {
           if (e.target === videoDialogRef.current) videoDialogRef.current.close();
         }}
@@ -428,7 +463,7 @@ export function GallerySection() {
               <button
                 type="button"
                 onClick={() => videoDialogRef.current?.close()}
-                aria-label="Κλείσιμο βίντεο"
+                aria-label={isEn ? 'Close video' : 'Κλείσιμο βίντεο'}
                 className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />

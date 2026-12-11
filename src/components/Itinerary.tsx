@@ -3,7 +3,8 @@ import { BedDouble, ZoomIn, X } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 import { Reveal } from './Reveal';
 import { caps } from '../utils/text';
-import { ITINERARY_DAYS, OVERNIGHTS } from '../data/tripData';
+import { useLanguage } from '../context/LanguageContext';
+import { getTripData } from '../data/tripDataEn';
 
 const DAY_IMAGES: Record<number, string> = {
   1: '/images/places/chamonix-twilight.jpg',
@@ -19,11 +20,19 @@ const SHORT_WEEKDAY: Record<string, string> = {
   Δευτέρα: 'Δευ',
   Τρίτη: 'Τρί',
   Τετάρτη: 'Τετ',
+  Saturday: 'Sat',
+  Sunday: 'Sun',
+  Monday: 'Mon',
+  Tuesday: 'Tue',
+  Wednesday: 'Wed',
 };
 
 const CERN_DAY = 4;
 
 export function Itinerary() {
+  const { lang, isEn } = useLanguage();
+  const { itineraryDays, overnights } = getTripData(lang);
+
   const [activeDay, setActiveDay] = useState(1);
   const agendaDialogRef = useRef<HTMLDialogElement | null>(null);
   const cardRefs = useRef<Record<number, HTMLElement | null>>({});
@@ -48,9 +57,9 @@ export function Itinerary() {
     cardRefs.current[day]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const dayNav = ITINERARY_DAYS.map((d) => {
+  const dayNav = itineraryDays.map((d) => {
     const isActive = activeDay === d.day;
-    const city = OVERNIGHTS[d.day - 1]?.city ?? 'Επιστροφή';
+    const city = overnights[d.day - 1]?.city ?? (isEn ? 'Return' : 'Επιστροφή');
     return (
       <button
         key={d.day}
@@ -67,10 +76,17 @@ export function Itinerary() {
         />
         <span>
           <span className="block text-sm font-bold">
-            Ημ. {d.day} · {SHORT_WEEKDAY[d.weekday] ?? d.weekday} {d.date.split(' ')[0]}/4
+            {isEn ? `Day ${d.day}` : `Ημ. ${d.day}`} · {SHORT_WEEKDAY[d.weekday] ?? d.weekday}{' '}
+            {d.date.split(' ')[0]}/4
           </span>
           <span className="hidden text-[11px] text-slate-500 lg:block">
-            {d.day === 5 ? 'Επιστροφή στην Αρναία' : `Διανυκτέρευση: ${city}`}
+            {d.day === 5
+              ? isEn
+                ? 'Return to Arnaia'
+                : 'Επιστροφή στην Αρναία'
+              : isEn
+                ? `Overnight: ${city}`
+                : `Διανυκτέρευση: ${city}`}
           </span>
         </span>
       </button>
@@ -86,12 +102,16 @@ export function Itinerary() {
             <div className="lg:sticky lg:top-24">
               <Reveal>
                 <p className="text-xs font-bold tracking-[0.2em] text-slate-500">
-                  {caps('Πρόγραμμα')}
+                  {isEn ? 'ITINERARY' : caps('Πρόγραμμα')}
                 </p>
                 <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#062133] sm:text-4xl">
-                  5 ημέρες στις Άλπεις &amp; στο CERN
+                  {isEn ? '5 days in the Alps & at CERN' : '5 ημέρες στις Άλπεις & στο CERN'}
                 </h2>
-                <p className="mt-2 text-sm text-slate-500">3 – 7 Απριλίου 2027 · 4 διανυκτερεύσεις</p>
+                <p className="mt-2 text-sm text-slate-500">
+                  {isEn
+                    ? '3 – 7 April 2027 · 4 overnight stays'
+                    : '3 – 7 Απριλίου 2027 · 4 διανυκτερεύσεις'}
+                </p>
               </Reveal>
 
               <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
@@ -104,7 +124,7 @@ export function Itinerary() {
                 className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#d6c7ae] bg-white px-4 py-2.5 text-xs font-bold text-[#4a3f32] shadow-2xs transition hover:bg-[#f3ece0]"
               >
                 <ClassicAtomIcon className="h-5 w-5 text-slate-700" strokeWidth={1.4} />
-                CERN Agenda (Τρίτη 6/4)
+                {isEn ? 'CERN Agenda (Tue 6/4)' : 'CERN Agenda (Τρίτη 6/4)'}
                 <ZoomIn className="h-4.5 w-4.5 text-slate-700 stroke-[1.35]" />
               </button>
             </div>
@@ -118,7 +138,7 @@ export function Itinerary() {
             />
 
             <ol className="space-y-6 sm:space-y-8">
-              {ITINERARY_DAYS.map((day, i) => {
+              {itineraryDays.map((day, i) => {
                 const isCern = day.day === CERN_DAY;
                 const isActive = activeDay === day.day;
                 return (
@@ -160,7 +180,7 @@ export function Itinerary() {
                             className="h-full w-full object-cover"
                           />
                           <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-extrabold text-[#062133] backdrop-blur-sm">
-                            Ημέρα {day.day}
+                            {isEn ? `Day ${day.day}` : `Ημέρα ${day.day}`}
                           </span>
                         </div>
 
@@ -176,7 +196,7 @@ export function Itinerary() {
                             </div>
                             {isCern && (
                               <span className="rounded-full bg-cyan-50 px-2.5 py-1 text-[11px] font-bold text-cyan-700 ring-1 ring-cyan-200">
-                                Κορυφαία στιγμή
+                                {isEn ? 'Highlight' : 'Κορυφαία στιγμή'}
                               </span>
                             )}
                           </div>
@@ -191,7 +211,9 @@ export function Itinerary() {
                                     : 'text-slate-700'
                                 }`}
                               >
-                                <span className="w-24 shrink-0 font-bold text-sky-700">{item.time}</span>
+                                <span className="w-24 shrink-0 font-bold text-sky-700">
+                                  {item.time}
+                                </span>
                                 <span>{item.title}</span>
                               </li>
                             ))}
@@ -227,7 +249,7 @@ export function Itinerary() {
           <button
             type="button"
             onClick={() => agendaDialogRef.current?.close()}
-            aria-label="Κλείσιμο"
+            aria-label={isEn ? 'Close' : 'Κλείσιμο'}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-5 w-5" />

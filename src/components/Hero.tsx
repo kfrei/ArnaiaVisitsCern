@@ -1,15 +1,25 @@
 import { Calendar, ChevronDown, MapPin, Users } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 import { caps } from '../utils/text';
-
-const STATS = [
-  { Icon: Calendar, value: '5', label: 'Ημέρες', sub: '3 – 7 Απριλίου' },
-  { Icon: Users, value: '28', label: 'Μαθητές', sub: '+ 3 συνοδοί' },
-  { Icon: MapPin, value: '4', label: 'Πόλεις', sub: 'Γαλλία · Ελβετία · Ιταλία' },
-  { Icon: ClassicAtomIcon, value: '27 χλμ', label: 'LHC', sub: 'CERN · Τρίτη 6/4' },
-];
+import { useLanguage } from '../context/LanguageContext';
 
 export function Hero() {
+  const { isEn } = useLanguage();
+
+  const stats = isEn
+    ? [
+        { Icon: Calendar, value: '5', label: 'Days', sub: '3 – 7 April' },
+        { Icon: Users, value: '28', label: 'Students', sub: '+ 3 teachers' },
+        { Icon: MapPin, value: '4', label: 'Cities', sub: 'France · Switzerland · Italy' },
+        { Icon: ClassicAtomIcon, value: '27 km', label: 'LHC', sub: 'CERN · Tue 6/4' },
+      ]
+    : [
+        { Icon: Calendar, value: '5', label: 'Ημέρες', sub: '3 – 7 Απριλίου' },
+        { Icon: Users, value: '28', label: 'Μαθητές', sub: '+ 3 συνοδοί' },
+        { Icon: MapPin, value: '4', label: 'Πόλεις', sub: 'Γαλλία · Ελβετία · Ιταλία' },
+        { Icon: ClassicAtomIcon, value: '27 χλμ', label: 'LHC', sub: 'CERN · Τρίτη 6/4' },
+      ];
+
   return (
     <section
       id="top"
@@ -19,7 +29,11 @@ export function Hero() {
       <div className="absolute inset-0">
         <img
           src="/images/hero-alps-cern.jpg?v=5"
-          alt="Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN"
+          alt={
+            isEn
+              ? 'Panoramic blend of the Alps, Mont Blanc and CERN'
+              : 'Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN'
+          }
           fetchPriority="high"
           className="hero-kenburns h-full w-full object-cover object-[70%_55%] sm:object-center"
         />
@@ -35,7 +49,7 @@ export function Hero() {
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-8 pt-26 sm:px-6 sm:pt-32 lg:px-8">
         <div className="max-w-xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-            3 – 7 Απριλίου 2027
+            {isEn ? '3 – 7 April 2027' : '3 – 7 Απριλίου 2027'}
           </div>
 
           <h1 className="mt-4 font-extrabold tracking-tight text-white drop-shadow-md sm:mt-5">
@@ -43,17 +57,18 @@ export function Hero() {
               CERN
             </span>
             <span className="mt-2 block text-4xl leading-tight sm:text-5xl lg:text-6xl">
-              {caps('& Άλπεις 2027')}
+              {isEn ? '& ALPS 2027' : caps('& Άλπεις 2027')}
             </span>
           </h1>
 
           <p className="mt-4 max-w-lg text-base leading-relaxed text-balance text-slate-100/90 drop-shadow-xs sm:mt-5 sm:max-w-xl sm:text-lg">
-            Η εκπαιδευτική αποστολή του Γυμνασίου Αρναίας στην καρδιά της σύγχρονης φυσικής και
-            των Άλπεων.
+            {isEn
+              ? 'The educational mission of Arnaia High School to the heart of modern physics and the Alps.'
+              : 'Η εκπαιδευτική αποστολή του Γυμνασίου Αρναίας στην καρδιά της σύγχρονης φυσικής και των Άλπεων.'}
           </p>
 
           <p className="mt-5 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-slate-300">
-            {caps('Υπερήφανος Χορηγός')}
+            {isEn ? 'PROUD SPONSOR' : caps('Υπερήφανος Χορηγός')}
             <span className="h-3.5 w-px bg-white/30" aria-hidden="true" />
             <span className="text-base font-black italic tracking-wider text-white">
               FLUOR<sup className="ml-0.5 text-[9px] font-semibold not-italic opacity-80">®</sup>
@@ -65,7 +80,7 @@ export function Hero() {
       {/* Frosted-glass stats strip */}
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/20 bg-[#062133]/40 text-white shadow-2xl shadow-black/30 backdrop-blur-lg lg:grid-cols-4">
-          {STATS.map(({ Icon, value, label, sub }, i) => (
+          {stats.map(({ Icon, value, label, sub }, i) => (
             <div
               key={label}
               className={`flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-7 sm:py-5 ${
@@ -95,7 +110,7 @@ export function Hero() {
           href="#cern"
           className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md transition hover:bg-white/20"
         >
-          Συνέχεια
+          {isEn ? 'Explore' : 'Συνέχεια'}
           <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
         </a>
       </div>
