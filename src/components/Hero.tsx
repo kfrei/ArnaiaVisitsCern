@@ -42,19 +42,30 @@ function randomTrailPath(): string {
 
 function HeroTrail({ index }: { index: number }) {
   const [trail, setTrail] = useState(() => ({
+    key: 0,
     d: randomTrailPath(),
     duration: rand(12, 22),
     delay: index * 1.4,
   }));
 
-  // New random path + pace each time a cycle ends (the trail is invisible at that moment)
+  // When a trail has fully faded out, remount it with a brand-new random path.
+  // Remounting restarts all four layers together, so they can never fall out of sync.
   const regenerate = () =>
-    setTrail({ d: randomTrailPath(), duration: rand(12, 22), delay: 0 });
+    setTrail((prev) => ({
+      key: prev.key + 1,
+      d: randomTrailPath(),
+      duration: rand(12, 22),
+      delay: rand(0, 2.5),
+    }));
 
-  const timing = { animationDuration: `${trail.duration}s`, animationDelay: `${trail.delay}s` };
+  const timing = {
+    animationDuration: `${trail.duration}s`,
+    animationDelay: `${trail.delay}s`,
+    animationIterationCount: 1,
+  } as const;
 
   return (
-    <g>
+    <g key={trail.key}>
       {/* Soft glow trail */}
       <path
         d={trail.d}
@@ -67,7 +78,7 @@ function HeroTrail({ index }: { index: number }) {
         className="hero-trail"
         style={timing}
       />
-      {/* Bright core trail (drives the regeneration) */}
+      {/* Bright core trail (its end triggers the regeneration) */}
       <path
         d={trail.d}
         pathLength={100}
@@ -77,7 +88,7 @@ function HeroTrail({ index }: { index: number }) {
         strokeLinejoin="round"
         className="hero-trail"
         style={timing}
-        onAnimationIteration={regenerate}
+        onAnimationEnd={regenerate}
       />
       {/* Small glowing orb leading the trail */}
       <path
