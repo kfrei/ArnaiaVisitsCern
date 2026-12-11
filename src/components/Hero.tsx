@@ -1,20 +1,107 @@
+import { useState } from 'react';
 import { Calendar, ChevronDown, MapPin, Users } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 import { caps } from '../utils/text';
 import { useLanguage } from '../context/LanguageContext';
 
-/** Particle trails (in 1344x756 artwork space) born at the top rim of the CERN Globe. */
-const HERO_TRAILS = [
-  'M1055 384 C 1040 250, 1150 160, 1130 70 C 1115 0, 1040 20, 1060 90 C 1075 140, 1140 120, 1125 80',
-  'M1055 384 C 1070 260, 1010 150, 1030 60 C 1045 -10, 1110 -10, 1100 50 C 1092 90, 1040 90, 1048 55',
-  'M1055 384 C 980 310, 840 250, 720 190 C 640 150, 600 200, 650 225 C 700 248, 740 200, 700 180',
-  'M1055 384 C 960 350, 880 300, 820 310 C 770 318, 780 370, 830 360 C 870 350, 860 310, 830 318',
-  'M1055 384 C 1110 280, 1230 250, 1262 285 C 1285 312, 1230 335, 1195 310 C 1165 288, 1195 255, 1225 265',
-  'M1055 384 C 1000 340, 975 280, 1010 240 C 1040 210, 1085 240, 1062 275 C 1048 297, 1018 280, 1030 262',
-  'M1055 384 C 1090 280, 1200 200, 1280 110 C 1320 65, 1290 20, 1255 45 C 1230 62, 1250 95, 1275 85',
-  'M1055 384 C 1010 280, 930 160, 820 90 C 760 52, 700 90, 740 125 C 775 155, 820 120, 795 98',
-  'M1055 384 C 1040 300, 1075 210, 1055 140 C 1038 85, 975 95, 990 150 C 1002 190, 1060 175, 1050 140',
-];
+/** Particle trails are generated at random (in 1344x756 artwork space) from the rim of the CERN Globe. */
+const TRAIL_COUNT = 9;
+const ORIGIN = { x: 1055, y: 384 };
+
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+function randomTrailPath(): string {
+  const STEP = 5;
+  let x = ORIGIN.x + rand(-14, 14);
+  let y = ORIGIN.y;
+  // Fan out upward, any direction from almost-left to almost-right
+  let theta = -Math.PI / 2 + rand(-0.5, 0.5) * Math.PI * 0.95;
+  const points: string[] = [`M${x.toFixed(1)} ${y.toFixed(1)}`];
+
+  const phases = 2 + Math.floor(Math.random() * 3);
+  for (let ph = 0; ph < phases; ph++) {
+    const kind = Math.random();
+    // Large sweeping arc, medium bend, or a tight loop
+    const radius = kind < 0.35 ? rand(220, 700) : kind < 0.7 ? rand(70, 160) : rand(20, 55);
+    const sweep =
+      kind < 0.35 ? rand(0.25, 0.8) : kind < 0.7 ? rand(0.6, 1.6) : rand(1.5, 2.7) * Math.PI;
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    const steps = Math.max(6, Math.round((radius * sweep) / STEP));
+
+    for (let i = 0; i < steps; i++) {
+      theta += (dir * STEP) / radius;
+      x += Math.cos(theta) * STEP;
+      y += Math.sin(theta) * STEP;
+      points.push(`L${x.toFixed(1)} ${y.toFixed(1)}`);
+      if (y > ORIGIN.y + 4 && ph > 0) return points.join(' ');
+      if (x < -140 || x > 1500 || y < -140) return points.join(' ');
+    }
+  }
+  return points.join(' ');
+}
+
+function HeroTrail({ index }: { index: number }) {
+  const [trail, setTrail] = useState(() => ({
+    d: randomTrailPath(),
+    duration: rand(12, 22),
+    delay: index * 1.4,
+  }));
+
+  // New random path + pace each time a cycle ends (the trail is invisible at that moment)
+  const regenerate = () =>
+    setTrail({ d: randomTrailPath(), duration: rand(12, 22), delay: 0 });
+
+  const timing = { animationDuration: `${trail.duration}s`, animationDelay: `${trail.delay}s` };
+
+  return (
+    <g>
+      {/* Soft glow trail */}
+      <path
+        d={trail.d}
+        pathLength={100}
+        stroke="#67e8f9"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        filter="url(#hero-trail-glow)"
+        className="hero-trail"
+        style={timing}
+      />
+      {/* Bright core trail (drives the regeneration) */}
+      <path
+        d={trail.d}
+        pathLength={100}
+        stroke="#e0fbff"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="hero-trail"
+        style={timing}
+        onAnimationIteration={regenerate}
+      />
+      {/* Small glowing orb leading the trail */}
+      <path
+        d={trail.d}
+        pathLength={100}
+        stroke="#67e8f9"
+        strokeWidth="11"
+        strokeLinecap="round"
+        filter="url(#hero-trail-glow)"
+        className="hero-orb"
+        style={timing}
+      />
+      <path
+        d={trail.d}
+        pathLength={100}
+        stroke="#ffffff"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        className="hero-orb"
+        style={timing}
+      />
+    </g>
+  );
+}
 
 export function Hero() {
   const { isEn } = useLanguage();
@@ -82,62 +169,8 @@ export function Hero() {
                 fill="url(#hero-rim-glow)"
               />
 
-              {HERO_TRAILS.map((d, i) => (
-                <g key={i}>
-                  {/* Soft glow comet */}
-                  <path
-                    d={d}
-                    pathLength={100}
-                    stroke="#67e8f9"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    filter="url(#hero-trail-glow)"
-                    className="hero-trail"
-                    style={{
-                      animationDuration: `${14 + (i % 4) * 2.5}s`,
-                      animationDelay: `${i * 1.4}s`,
-                    }}
-                  />
-                  {/* Bright core comet */}
-                  <path
-                    d={d}
-                    pathLength={100}
-                    stroke="#e0fbff"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                    className="hero-trail"
-                    style={{
-                      animationDuration: `${14 + (i % 4) * 2.5}s`,
-                      animationDelay: `${i * 1.4}s`,
-                    }}
-                  />
-                  {/* Small glowing orb leading the trail */}
-                  <path
-                    d={d}
-                    pathLength={100}
-                    stroke="#67e8f9"
-                    strokeWidth="11"
-                    strokeLinecap="round"
-                    filter="url(#hero-trail-glow)"
-                    className="hero-orb"
-                    style={{
-                      animationDuration: `${14 + (i % 4) * 2.5}s`,
-                      animationDelay: `${i * 1.4}s`,
-                    }}
-                  />
-                  <path
-                    d={d}
-                    pathLength={100}
-                    stroke="#ffffff"
-                    strokeWidth="4.2"
-                    strokeLinecap="round"
-                    className="hero-orb"
-                    style={{
-                      animationDuration: `${14 + (i % 4) * 2.5}s`,
-                      animationDelay: `${i * 1.4}s`,
-                    }}
-                  />
-                </g>
+              {Array.from({ length: TRAIL_COUNT }, (_, i) => (
+                <HeroTrail key={i} index={i} />
               ))}
             </svg>
           </div>
