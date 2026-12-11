@@ -82,29 +82,42 @@ dialog[open]::backdrop {
   }
 }
 
-/* Particle trails: a short bright "comet" travels along each track */
-@keyframes trail-flow {
+/* Particle trails: each track is drawn, lingers, slowly fades to a faint ghost, then vanishes */
+@keyframes trail-life {
   0% {
-    stroke-dashoffset: 14;
+    stroke-dashoffset: 100;
     opacity: 0;
   }
-  8% {
+  4% {
     opacity: 1;
   }
-  85% {
+  22% {
+    stroke-dashoffset: 0;
     opacity: 1;
+  }
+  38% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+  62% {
+    stroke-dashoffset: 0;
+    opacity: 0.3;
+  }
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 0.12;
   }
   100% {
-    stroke-dashoffset: -86;
+    stroke-dashoffset: 0;
     opacity: 0;
   }
 }
 .hero-trail {
-  stroke-dasharray: 14 86;
-  stroke-dashoffset: 14;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
   opacity: 0;
-  animation-name: trail-flow;
-  animation-timing-function: cubic-bezier(0.45, 0.05, 0.4, 0.95);
+  animation-name: trail-life;
+  animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 

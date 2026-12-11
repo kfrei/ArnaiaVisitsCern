@@ -94,8 +94,8 @@ export function Hero() {
                     filter="url(#hero-trail-glow)"
                     className="hero-trail"
                     style={{
-                      animationDuration: `${5 + (i % 4) * 1.3}s`,
-                      animationDelay: `${i * 0.9}s`,
+                      animationDuration: `${14 + (i % 4) * 2.5}s`,
+                      animationDelay: `${i * 1.4}s`,
                     }}
                   />
                   {/* Bright core comet */}
@@ -107,8 +107,8 @@ export function Hero() {
                     strokeLinecap="round"
                     className="hero-trail"
                     style={{
-                      animationDuration: `${5 + (i % 4) * 1.3}s`,
-                      animationDelay: `${i * 0.9}s`,
+                      animationDuration: `${14 + (i % 4) * 2.5}s`,
+                      animationDelay: `${i * 1.4}s`,
                     }}
                   />
                 </g>
