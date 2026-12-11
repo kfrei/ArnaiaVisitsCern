@@ -170,23 +170,14 @@ export function Hero() {
                 </radialGradient>
               </defs>
 
-              {/* Bright pulsing flash at the top of the Globe where the trails are born */}
+              {/* Gentle pulsing glow at the top of the Globe where the trails are born */}
               <ellipse
                 className="hero-rim-pulse"
                 cx="1055"
                 cy="384"
-                rx="115"
-                ry="34"
+                rx="70"
+                ry="22"
                 fill="url(#hero-rim-glow)"
-              />
-              <ellipse
-                className="hero-rim-pulse hero-rim-core"
-                cx="1055"
-                cy="385"
-                rx="46"
-                ry="9"
-                fill="#ffffff"
-                filter="url(#hero-trail-glow)"
               />
 
               {Array.from({ length: TRAIL_COUNT }, (_, i) => (
