@@ -89,7 +89,7 @@ export function Hero() {
                     d={d}
                     pathLength={100}
                     stroke="#67e8f9"
-                    strokeWidth="7"
+                    strokeWidth="4.5"
                     strokeLinecap="round"
                     filter="url(#hero-trail-glow)"
                     className="hero-trail"
@@ -103,7 +103,7 @@ export function Hero() {
                     d={d}
                     pathLength={100}
                     stroke="#e0fbff"
-                    strokeWidth="2"
+                    strokeWidth="1.25"
                     strokeLinecap="round"
                     className="hero-trail"
                     style={{
