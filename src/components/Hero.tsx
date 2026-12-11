@@ -3,6 +3,18 @@ import { ClassicAtomIcon } from './icons';
 import { caps } from '../utils/text';
 import { useLanguage } from '../context/LanguageContext';
 
+/** Particle trails (in 1344x756 artwork space) born at the top rim of the CERN Globe. */
+const HERO_TRAILS = [
+  'M1055 384 C 1030 260, 1135 130, 1110 -20',
+  'M1055 384 C 1070 250, 1030 110, 1012 -20',
+  'M1055 384 C 990 300, 860 230, 640 150',
+  'M1055 384 C 960 340, 800 316, 520 300',
+  'M1055 384 C 1110 270, 1220 240, 1245 280 C 1262 312, 1195 316, 1175 286',
+  'M1055 384 C 1000 330, 975 270, 1010 232',
+  'M1055 384 C 1085 290, 1170 215, 1290 150',
+  'M1055 384 C 985 372, 925 335, 945 292 C 958 262, 1000 272, 990 305',
+];
+
 export function Hero() {
   const { isEn } = useLanguage();
 
@@ -25,18 +37,84 @@ export function Hero() {
       id="top"
       className="relative flex min-h-[720px] flex-col overflow-hidden bg-[#062133] text-white sm:min-h-[880px] lg:min-h-[980px] xl:min-h-[1060px]"
     >
-      {/* Background artwork */}
-      <div className="absolute inset-0">
-        <img
-          src="/images/hero-alps-cern.jpg?v=5"
-          alt={
-            isEn
-              ? 'Panoramic blend of the Alps, Mont Blanc and CERN'
-              : 'Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN'
-          }
-          fetchPriority="high"
-          className="hero-kenburns h-full w-full object-cover object-[70%_55%] sm:object-center"
-        />
+      {/* Background artwork + animated particle trails (move together with the slow zoom) */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="hero-kenburns absolute inset-0">
+          {/* 16:9 "cover" stage so the SVG trails stay locked to the artwork at any size */}
+          <div className="absolute left-[70%] top-[55%] aspect-video min-h-full min-w-full -translate-x-[70%] -translate-y-[55%] sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
+            <img
+              src="/images/hero-alps-cern.jpg?v=5"
+              alt={
+                isEn
+                  ? 'Panoramic blend of the Alps, Mont Blanc and CERN'
+                  : 'Μικτή πανοραμική εικόνα Άλπεων, Mont Blanc και CERN'
+              }
+              fetchPriority="high"
+              className="absolute inset-0 h-full w-full"
+            />
+
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1344 756"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              fill="none"
+            >
+              <defs>
+                <filter id="hero-trail-glow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feGaussianBlur stdDeviation="3" />
+                </filter>
+                <radialGradient id="hero-rim-glow">
+                  <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+                  <stop offset="0.35" stopColor="#a5f3fc" stopOpacity="0.55" />
+                  <stop offset="1" stopColor="#22d3ee" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              {/* Pulsing glow at the top of the Globe where the trails are born */}
+              <ellipse
+                className="hero-rim-pulse"
+                cx="1055"
+                cy="384"
+                rx="70"
+                ry="22"
+                fill="url(#hero-rim-glow)"
+              />
+
+              {HERO_TRAILS.map((d, i) => (
+                <g key={i}>
+                  {/* Soft glow comet */}
+                  <path
+                    d={d}
+                    pathLength={100}
+                    stroke="#67e8f9"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    filter="url(#hero-trail-glow)"
+                    className="hero-trail"
+                    style={{
+                      animationDuration: `${5 + (i % 4) * 1.3}s`,
+                      animationDelay: `${i * 0.9}s`,
+                    }}
+                  />
+                  {/* Bright core comet */}
+                  <path
+                    d={d}
+                    pathLength={100}
+                    stroke="#e0fbff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="hero-trail"
+                    style={{
+                      animationDuration: `${5 + (i % 4) * 1.3}s`,
+                      animationDelay: `${i * 0.9}s`,
+                    }}
+                  />
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
         {/* Mobile scrim */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#062133]/80 via-[#062133]/45 to-[#062133]/85 sm:hidden" />
         {/* Desktop: dark on the left, bright on the right */}

@@ -82,6 +82,59 @@ dialog[open]::backdrop {
   }
 }
 
+/* Particle trails: a short bright "comet" travels along each track */
+@keyframes trail-flow {
+  0% {
+    stroke-dashoffset: 14;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -86;
+    opacity: 0;
+  }
+}
+.hero-trail {
+  stroke-dasharray: 14 86;
+  stroke-dashoffset: 14;
+  opacity: 0;
+  animation-name: trail-flow;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.4, 0.95);
+  animation-iteration-count: infinite;
+}
+
+@keyframes rim-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.hero-rim-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rim-pulse 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-trail,
+  .hero-rim-pulse {
+    animation: none;
+  }
+  .hero-trail {
+    opacity: 0;
+  }
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(18px);
