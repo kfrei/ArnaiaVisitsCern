@@ -67,13 +67,16 @@ export function Hero() {
               : 'Η εκπαιδευτική αποστολή του Γυμνασίου Αρναίας στην καρδιά της σύγχρονης φυσικής και των Άλπεων.'}
           </p>
 
-          <p className="mt-5 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-slate-300">
+          <a
+            href="#sponsor"
+            className="mt-8 inline-flex items-center gap-3.5 text-xs font-semibold tracking-[0.18em] text-slate-200 transition hover:text-white sm:mt-10 sm:text-sm"
+          >
             {isEn ? 'PROUD SPONSOR' : caps('Υπερήφανος Χορηγός')}
-            <span className="h-3.5 w-px bg-white/30" aria-hidden="true" />
-            <span className="text-base font-black italic tracking-wider text-white">
-              FLUOR<sup className="ml-0.5 text-[9px] font-semibold not-italic opacity-80">®</sup>
+            <span className="h-5 w-px bg-white/35" aria-hidden="true" />
+            <span className="text-xl font-black italic tracking-wider text-white sm:text-2xl">
+              FLUOR<sup className="ml-0.5 text-[10px] font-semibold not-italic opacity-80">®</sup>
             </span>
-          </p>
+          </a>
         </div>
       </div>
 
