@@ -5,7 +5,7 @@ import { caps } from '../utils/text';
 import { useLanguage } from '../context/LanguageContext';
 
 /** Particle trails are generated at random (in 1344x756 artwork space) from the rim of the CERN Globe. */
-const TRAIL_COUNT = 9;
+const TRAIL_COUNT = 5;
 const ORIGIN = { x: 1055, y: 384 };
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
@@ -45,7 +45,7 @@ function HeroTrail({ index }: { index: number }) {
     key: 0,
     d: randomTrailPath(),
     duration: rand(12, 22),
-    delay: index * 1.4,
+    delay: index * 3.2,
   }));
 
   // When a trail has fully faded out, remount it with a brand-new random path.
@@ -55,7 +55,7 @@ function HeroTrail({ index }: { index: number }) {
       key: prev.key + 1,
       d: randomTrailPath(),
       duration: rand(12, 22),
-      delay: rand(0, 2.5),
+      delay: rand(3, 9),
     }));
 
   const timing = {
@@ -170,14 +170,23 @@ export function Hero() {
                 </radialGradient>
               </defs>
 
-              {/* Pulsing glow at the top of the Globe where the trails are born */}
+              {/* Bright pulsing flash at the top of the Globe where the trails are born */}
               <ellipse
                 className="hero-rim-pulse"
                 cx="1055"
                 cy="384"
-                rx="70"
-                ry="22"
+                rx="115"
+                ry="34"
                 fill="url(#hero-rim-glow)"
+              />
+              <ellipse
+                className="hero-rim-pulse hero-rim-core"
+                cx="1055"
+                cy="385"
+                rx="46"
+                ry="9"
+                fill="#ffffff"
+                filter="url(#hero-trail-glow)"
               />
 
               {Array.from({ length: TRAIL_COUNT }, (_, i) => (
