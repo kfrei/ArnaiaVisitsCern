@@ -82,28 +82,29 @@ dialog[open]::backdrop {
   }
 }
 
-/* Particle trails: each track is drawn, lingers, slowly fades to a faint ghost, then vanishes */
+/* Particle trails: an orb launches from the Globe and leaves a glowing trail behind it;
+   the trail then lingers, slowly fades to a faint ghost, and vanishes. */
 @keyframes trail-life {
   0% {
     stroke-dashoffset: 100;
     opacity: 0;
   }
-  4% {
+  3% {
     opacity: 1;
   }
-  22% {
+  28% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  38% {
+  42% {
     stroke-dashoffset: 0;
     opacity: 0.85;
   }
-  62% {
+  66% {
     stroke-dashoffset: 0;
     opacity: 0.3;
   }
-  80% {
+  84% {
     stroke-dashoffset: 0;
     opacity: 0.12;
   }
@@ -117,6 +118,36 @@ dialog[open]::backdrop {
   stroke-dashoffset: 100;
   opacity: 0;
   animation-name: trail-life;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* Orb = a zero-length round-capped dash riding the same path with identical easing */
+@keyframes orb-travel {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 1;
+  }
+  28% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+.hero-orb {
+  stroke-dasharray: 0.001 200;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  animation-name: orb-travel;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
@@ -140,10 +171,12 @@ dialog[open]::backdrop {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-trail,
+  .hero-orb,
   .hero-rim-pulse {
     animation: none;
   }
-  .hero-trail {
+  .hero-trail,
+  .hero-orb {
     opacity: 0;
   }
 }

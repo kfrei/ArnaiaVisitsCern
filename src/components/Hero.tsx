@@ -111,6 +111,32 @@ export function Hero() {
                       animationDelay: `${i * 1.4}s`,
                     }}
                   />
+                  {/* Small glowing orb leading the trail */}
+                  <path
+                    d={d}
+                    pathLength={100}
+                    stroke="#67e8f9"
+                    strokeWidth="11"
+                    strokeLinecap="round"
+                    filter="url(#hero-trail-glow)"
+                    className="hero-orb"
+                    style={{
+                      animationDuration: `${14 + (i % 4) * 2.5}s`,
+                      animationDelay: `${i * 1.4}s`,
+                    }}
+                  />
+                  <path
+                    d={d}
+                    pathLength={100}
+                    stroke="#ffffff"
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                    className="hero-orb"
+                    style={{
+                      animationDuration: `${14 + (i % 4) * 2.5}s`,
+                      animationDelay: `${i * 1.4}s`,
+                    }}
+                  />
                 </g>
               ))}
             </svg>
