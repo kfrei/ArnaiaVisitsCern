@@ -1,4 +1,4 @@
-import { ExternalLink, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { Reveal } from './Reveal';
 import { caps } from '../utils/text';
 import { useLanguage } from '../context/LanguageContext';
@@ -33,16 +33,6 @@ export function SponsorSection() {
                     ? 'Global Engineering & Construction · Est. 1912'
                     : 'Παγκόσμιος Όμιλος Μηχανικής & Κατασκευών · Από το 1912'}
                 </p>
-
-                <a
-                  href="https://www.fluor.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-[#062133] transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800"
-                >
-                  fluor.com
-                  <ExternalLink className="h-3.5 w-3.5 stroke-[1.6]" />
-                </a>
               </div>
 
               {/* Story & thank-you column */}
