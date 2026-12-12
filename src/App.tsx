@@ -6,6 +6,7 @@ import { CernNumbers } from './components/CernNumbers';
 import { SponsorSection } from './components/SponsorSection';
 import { GallerySection } from './components/GallerySection';
 import { Itinerary } from './components/Itinerary';
+import { HotelsSection } from './components/HotelsSection';
 import { RouteMap } from './components/RouteMap';
 import { Footer } from './components/Footer';
 
@@ -21,6 +22,7 @@ export function App() {
           <SponsorSection />
           <GallerySection />
           <Itinerary />
+          <HotelsSection />
           <RouteMap />
         </main>
         <Footer />
