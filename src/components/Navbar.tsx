@@ -82,9 +82,9 @@ export function Navbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-2.5">
           <img
-            src="/images/cern-logo.png"
-            alt="CERN Logo"
-            className={`h-10 w-auto object-contain transition duration-300 ${
+            src="/images/mission-logo.png"
+            alt={isEn ? 'Arnaia High School CERN 2027 Logo' : 'Λογότυπο Αποστολής CERN 2027'}
+            className={`h-10 w-10 object-contain transition duration-300 ${
               solid ? '' : 'brightness-0 invert'
             }`}
           />
