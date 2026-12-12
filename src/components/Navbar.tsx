@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
+import { BedDouble, Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -12,6 +12,7 @@ export function Navbar() {
     { href: '#cern', label: 'CERN', icon: ClassicAtomIcon },
     { href: '#gallery', label: isEn ? 'Destinations' : 'Προορισμοί', icon: Camera },
     { href: '#itinerary', label: isEn ? 'Itinerary' : 'Πρόγραμμα', icon: CalendarDays },
+    { href: '#hotels', label: isEn ? 'Stay' : 'Διαμονή', icon: BedDouble },
     { href: '#map', label: isEn ? 'Route' : 'Διαδρομή', icon: Compass },
   ];
 
@@ -106,7 +107,7 @@ export function Navbar() {
           </div>
         </a>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <nav aria-label={isEn ? 'Main navigation' : 'Κύρια πλοήγηση'} className="flex items-center gap-1">
             {navLinks.map((link) => (
               <a
@@ -125,7 +126,7 @@ export function Navbar() {
           {langToggle}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           {langToggle}
           <button
             type="button"
@@ -146,17 +147,21 @@ export function Navbar() {
       {open && (
         <nav
           aria-label={isEn ? 'Mobile navigation' : 'Πλοήγηση κινητού'}
-          className="border-t border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden"
+          className="border-t border-slate-200 bg-white px-4 pb-5 pt-4 shadow-xl lg:hidden"
         >
-          <div className="grid grid-cols-2 gap-2">
-            {navLinks.map(({ href, label, icon: Icon }) => (
+          <div className="grid grid-cols-2 gap-2.5">
+            {navLinks.map(({ href, label, icon: Icon }, i) => (
               <a
                 key={href}
                 href={href}
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 active:bg-sky-50"
+                className={`flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[15px] font-bold text-[#062133] transition active:scale-[0.98] active:bg-sky-50 ${
+                  navLinks.length % 2 === 1 && i === navLinks.length - 1 ? 'col-span-2' : ''
+                }`}
               >
-                <Icon className="h-5 w-5 text-slate-700 stroke-[1.35]" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f3ece0] text-[#4a3f32]">
+                  <Icon className="h-5 w-5 stroke-[1.5]" />
+                </span>
                 {label}
               </a>
             ))}

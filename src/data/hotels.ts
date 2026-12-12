@@ -50,9 +50,9 @@ export const HOTELS: Hotel[] = [
         captionEn: 'Mont Blanc view from the balcony',
       },
       {
-        src: '/images/hotels/planb-room.jpg',
-        captionEl: 'Δωμάτιο με δύο κρεβάτια',
-        captionEn: 'Twin-bed room',
+        src: '/images/hotels/planb-lounge.jpg',
+        captionEl: 'Το σαλόνι με μπιλιάρδο και σκάκι',
+        captionEn: 'Lounge with billiards and chess',
       },
       {
         src: '/images/hotels/planb-attic.jpg',

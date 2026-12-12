@@ -66,7 +66,7 @@ export function HotelsSection() {
       {HOTELS.map((hotel, idx) => {
         const rest = hotel.photos.length - 1;
         const restSpan =
-          rest >= 4 ? 'col-span-6 sm:col-span-3' : rest === 3 ? 'col-span-6 sm:col-span-4' : 'col-span-6';
+          rest >= 4 ? 'sm:col-span-3' : rest === 3 ? 'sm:col-span-4' : 'sm:col-span-6';
         const isTinted = idx % 2 === 0;
         const isReversed = idx % 2 === 1;
 
@@ -106,7 +106,7 @@ export function HotelsSection() {
                       href={hotel.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-extrabold text-[#062133] shadow-2xs transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-800 sm:text-sm"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-extrabold text-[#062133] shadow-2xs transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-800 sm:flex-none sm:py-2 sm:text-sm"
                     >
                       <MapPin className="h-4 w-4 stroke-[1.6]" />
                       Google Maps
@@ -116,7 +116,7 @@ export function HotelsSection() {
                       href={hotel.bookingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#062133] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0b3350] sm:text-sm"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#062133] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0b3350] sm:flex-none sm:py-2 sm:text-sm"
                     >
                       <BedDouble className="h-4 w-4 stroke-[1.6]" />
                       Booking.com
@@ -135,44 +135,56 @@ export function HotelsSection() {
                     isReversed ? 'lg:order-1' : 'lg:order-2'
                   }`}
                 >
-                  {hotel.photos.map((photo, photoIdx) => {
-                    const caption = isEn ? photo.captionEn : photo.captionEl;
-                    const isHero = photoIdx === 0;
-                    return (
-                      <button
-                        key={photo.src}
-                        type="button"
-                        onClick={() => openLightbox(hotel, photoIdx)}
-                        className={`group relative overflow-hidden rounded-3xl bg-slate-200 text-left shadow-md ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] ${
-                          isHero
-                            ? 'col-span-12 aspect-[16/10] sm:aspect-[16/9]'
-                            : `${restSpan} aspect-[4/3]`
-                        }`}
-                      >
-                        <img
-                          src={photo.src}
-                          alt={caption}
-                          loading="lazy"
-                          decoding="async"
-                          style={photo.pos ? { objectPosition: photo.pos } : undefined}
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#062133]/65 via-transparent to-transparent" />
-                        <span className="absolute right-3 top-3 flex h-8 w-8 scale-90 items-center justify-center rounded-full bg-white/90 text-[#062133] opacity-0 shadow-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
-                          <ZoomIn className="h-4 w-4" />
-                        </span>
-                        {isHero && (
-                          <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
-                            <div className="inline-block max-w-full rounded-2xl border border-white/15 bg-[#062133]/50 px-3 py-1.5 backdrop-blur-md">
-                              <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
-                                {caption}
-                              </p>
+                  {(() => {
+                    const renderPhoto = (photo: Hotel['photos'][number], photoIdx: number) => {
+                      const caption = isEn ? photo.captionEn : photo.captionEl;
+                      const isHero = photoIdx === 0;
+                      return (
+                        <button
+                          key={photo.src}
+                          type="button"
+                          onClick={() => openLightbox(hotel, photoIdx)}
+                          className={`group relative overflow-hidden rounded-3xl bg-slate-200 text-left shadow-md ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] ${
+                            isHero
+                              ? 'col-span-12 aspect-[4/3] sm:aspect-[16/9]'
+                              : `aspect-[4/3] w-[72%] shrink-0 snap-center sm:w-auto sm:shrink ${restSpan}`
+                          }`}
+                        >
+                          <img
+                            src={photo.src}
+                            alt={caption}
+                            loading="lazy"
+                            decoding="async"
+                            style={photo.pos ? { objectPosition: photo.pos } : undefined}
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#062133]/65 via-transparent to-transparent" />
+                          <span className="absolute right-3 top-3 flex h-8 w-8 scale-90 items-center justify-center rounded-full bg-white/90 text-[#062133] opacity-0 shadow-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+                            <ZoomIn className="h-4 w-4" />
+                          </span>
+                          {isHero && (
+                            <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
+                              <div className="inline-block max-w-full rounded-2xl border border-white/15 bg-[#062133]/50 px-3 py-1.5 backdrop-blur-md">
+                                <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
+                                  {caption}
+                                </p>
+                              </div>
                             </div>
-                          </div>
-                        )}
-                      </button>
+                          )}
+                        </button>
+                      );
+                    };
+
+                    return (
+                      <>
+                        {renderPhoto(hotel.photos[0], 0)}
+                        {/* Mobile: swipeable row of the smaller photos; desktop: part of the grid */}
+                        <div className="no-scrollbar -mx-4 col-span-12 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:contents">
+                          {hotel.photos.slice(1).map((photo, i) => renderPhoto(photo, i + 1))}
+                        </div>
+                      </>
                     );
-                  })}
+                  })()}
                 </div>
               </div>
             </div>
