@@ -4,7 +4,6 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   MapPin,
   X,
   ZoomIn,
@@ -110,7 +109,6 @@ export function HotelsSection() {
                     >
                       <MapPin className="h-4 w-4 stroke-[1.6]" />
                       Google Maps
-                      <ExternalLink className="h-3.5 w-3.5 stroke-[1.6] opacity-60" />
                     </a>
                     <a
                       href={hotel.bookingUrl}
@@ -120,7 +118,6 @@ export function HotelsSection() {
                     >
                       <BedDouble className="h-4 w-4 stroke-[1.6]" />
                       Booking.com
-                      <ExternalLink className="h-3.5 w-3.5 stroke-[1.6] opacity-70" />
                     </a>
                   </div>
 
