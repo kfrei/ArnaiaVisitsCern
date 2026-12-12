@@ -97,6 +97,11 @@ export const HOTELS: Hotel[] = [
         captionEl: 'Το καφέ & μπαρ του ξενοδοχείου',
         captionEn: 'The hotel café & bar',
       },
+      {
+        src: '/images/hotels/adagio-apartment.jpg',
+        captionEl: 'Άνετο διαμέρισμα με ξεχωριστό χώρο ύπνου',
+        captionEn: 'Comfortable apartment with a separate sleeping area',
+      },
     ],
   },
   {
