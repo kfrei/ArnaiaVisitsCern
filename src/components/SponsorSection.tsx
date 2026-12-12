@@ -145,13 +145,14 @@ export function SponsorSection() {
                 )}
               </p>
 
-              <div className="mt-7 flex max-w-3xl items-start gap-3.5 rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl sm:px-6">
-                <Heart className="mt-0.5 h-5 w-5 shrink-0 text-cyan-300 stroke-[1.5]" />
-                <p className="text-sm font-semibold leading-relaxed text-white sm:text-[15px]">
+              <div className="mt-7 flex max-w-3xl items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl sm:px-6">
+                <Heart className="h-5 w-5 shrink-0 text-cyan-300 stroke-[1.5]" aria-hidden="true" />
+                <p className="flex-1 text-center text-sm font-semibold leading-relaxed text-white sm:text-[15px]">
                   {isEn
                     ? "We thank FLUOR from the bottom of our hearts — thanks to their support, our students' dream will become a reality!"
                     : 'Ευχαριστούμε την εταιρία FLUOR από την καρδιά μας, διότι με τη δική τους στήριξη το όνειρο των μαθητών και των μαθητριών μας θα γίνει πραγματικότητα!'}
                 </p>
+                <Heart className="h-5 w-5 shrink-0 text-cyan-300 stroke-[1.5]" aria-hidden="true" />
               </div>
             </div>
           </div>
