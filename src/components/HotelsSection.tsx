@@ -79,14 +79,12 @@ export function HotelsSection() {
               <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
                 {/* Info column */}
                 <Reveal className={`lg:col-span-4 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece0] px-3 py-1 text-[11px] font-extrabold tracking-wide text-[#4a3f32]">
-                      <BedDouble className="h-4 w-4 stroke-[1.5]" />
-                      {isEn ? hotel.nightsEn : hotel.nightsEl}
-                    </span>
-                  </div>
+                  <p className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#4a3f32]">
+                    <BedDouble className="h-4 w-4 stroke-[1.5]" />
+                    {isEn ? hotel.nightsEn : hotel.nightsEl}
+                  </p>
 
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                     <CalendarDays className="h-4 w-4 stroke-[1.4]" />
                     {isEn ? hotel.datesEn : hotel.datesEl}
                   </p>
