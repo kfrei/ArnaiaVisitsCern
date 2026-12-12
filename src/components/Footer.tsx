@@ -14,17 +14,15 @@ export function Footer() {
             className="h-36 w-auto max-w-full object-contain sm:h-48 lg:h-56"
           />
 
-          <div className="max-w-xl space-y-1.5 text-sm text-slate-600">
-            <p className="font-bold text-[#0b2545]">
+          <div className="max-w-xl space-y-2 text-slate-600">
+            <p className="text-base font-bold text-[#0b2545] sm:text-lg">
               {isEn
-                ? 'Arnaia High School Educational Mission — CERN & Alps 2027'
-                : 'Εκπαιδευτική Επίσκεψη Γυμνασίου Αρναίας — CERN & Άλπεις 2027'}
+                ? 'Arnaia High School Educational Mission'
+                : 'Εκπαιδευτική Επίσκεψη Γυμνασίου Αρναίας'}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-slate-500 sm:text-base">
               {isEn ? 'Proud Sponsor:' : 'Υπερήφανος Χορηγός:'} <strong>FLUOR</strong> ·{' '}
-              {isEn ? 'Organized by:' : 'Διοργάνωση:'} <strong>icore.travel</strong> ·{' '}
-              {isEn ? 'Hosted at:' : 'Φιλοξενία:'}{' '}
-              <span className="font-semibold text-sky-700">ArnaiaVisitCern.web.app</span>
+              {isEn ? 'Organized by:' : 'Διοργάνωση:'} <strong>icore.travel</strong>
             </p>
           </div>
         </div>
