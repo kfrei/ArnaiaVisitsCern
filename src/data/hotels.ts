@@ -59,11 +59,6 @@ export const HOTELS: Hotel[] = [
         captionEl: 'Άνετο δωμάτιο σε ξύλινη σοφίτα',
         captionEn: 'Cosy wood-panelled attic room',
       },
-      {
-        src: '/images/hotels/planb-restaurant.jpg',
-        captionEl: 'Ο χώρος του εστιατορίου',
-        captionEn: 'The restaurant area',
-      },
     ],
   },
   {
