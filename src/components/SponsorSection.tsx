@@ -150,7 +150,7 @@ export function SponsorSection() {
                 <p className="text-sm font-semibold leading-relaxed text-white sm:text-[15px]">
                   {isEn
                     ? "We thank FLUOR from the bottom of our hearts — thanks to their support, our students' dream will become a reality!"
-                    : 'Ευχαριστούμε την εταιρία FLUOR από την καρδιά μας, διότι με τη δική τους στήριξη το όνειρο των μαθητών και μαθητριών μας θα γίνει πραγματικότητα!'}
+                    : 'Ευχαριστούμε την εταιρία FLUOR από την καρδιά μας, διότι με τη δική τους στήριξη το όνειρο των μαθητών και των μαθητριών μας θα γίνει πραγματικότητα!'}
                 </p>
               </div>
             </div>
