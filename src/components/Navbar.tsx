@@ -23,8 +23,8 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Dark liquid glass over the hero; light frosted liquid glass once scrolled (or mobile menu open)
-  const lightGlass = scrolled || open;
+  // Dark liquid glass over the hero; light frosted liquid glass once scrolled
+  const lightGlass = scrolled;
 
   const langToggle = (
     <div
@@ -157,25 +157,39 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Floating Liquid Glass Mobile Menu */}
+        {/* Compact Right-Aligned Liquid Glass Mobile Popover */}
         {open && (
           <nav
             aria-label={isEn ? 'Mobile navigation' : 'Πλοήγηση κινητού'}
-            className="pointer-events-auto relative mt-2.5 overflow-hidden rounded-3xl border border-white/75 bg-white/72 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_20px_50px_rgba(6,33,51,0.22)] backdrop-blur-2xl backdrop-saturate-200 lg:hidden"
+            className={`pointer-events-auto relative ml-auto mt-2 w-52 overflow-hidden rounded-3xl border p-1.5 backdrop-blur-2xl backdrop-saturate-200 lg:hidden ${
+              lightGlass
+                ? 'border-white/80 bg-white/75 text-[#062133] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_18px_42px_rgba(6,33,51,0.18)]'
+                : 'border-white/25 bg-[#062133]/68 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_18px_42px_rgba(0,0,0,0.4)]'
+            }`}
           >
-            <div className="grid grid-cols-2 gap-2.5">
-              {navLinks.map(({ href, label, icon: Icon }, i) => (
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-3 top-0 h-10 rounded-full bg-gradient-to-b ${
+                lightGlass ? 'from-white/55 to-transparent' : 'from-white/[0.12] to-transparent'
+              }`}
+            />
+            <div className="relative flex flex-col">
+              {navLinks.map(({ href, label, icon: Icon }) => (
                 <a
                   key={href}
                   href={href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-2xl border border-white/70 bg-white/60 px-4 py-3.5 text-[15px] font-bold text-[#062133] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition active:scale-[0.98] active:bg-white/90 ${
-                    navLinks.length % 2 === 1 && i === navLinks.length - 1 ? 'col-span-2' : ''
+                  className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.98] ${
+                    lightGlass
+                      ? 'text-[#062133] hover:bg-[#062133]/[0.07]'
+                      : 'text-white/95 hover:bg-white/12'
                   }`}
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f3ece0]/90 text-[#4a3f32]">
-                    <Icon className="h-5 w-5 stroke-[1.5]" />
-                  </span>
+                  <Icon
+                    className={`h-4 w-4 shrink-0 stroke-[1.5] ${
+                      lightGlass ? 'text-slate-600' : 'text-cyan-200/90'
+                    }`}
+                  />
                   {label}
                 </a>
               ))}
