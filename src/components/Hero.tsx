@@ -142,7 +142,7 @@ export function Hero() {
           {/* 16:9 "cover" stage so the SVG trails stay locked to the artwork at any size */}
           <div className="absolute left-[70%] top-[55%] aspect-video min-h-full min-w-full -translate-x-[70%] -translate-y-[55%] sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
             <img
-              src="/images/hero-alps-cern.jpg?v=5"
+              src="/images/hero-alps-cern.jpg?v=6"
               alt={
                 isEn
                   ? 'Panoramic blend of the Alps, Mont Blanc and CERN'
