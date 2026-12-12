@@ -161,13 +161,15 @@ export function HotelsSection() {
                         <span className="absolute right-3 top-3 flex h-8 w-8 scale-90 items-center justify-center rounded-full bg-white/90 text-[#062133] opacity-0 shadow-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
                           <ZoomIn className="h-4 w-4" />
                         </span>
-                        <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
-                          <div className="inline-block max-w-full rounded-2xl border border-white/15 bg-[#062133]/50 px-3 py-1.5 backdrop-blur-md">
-                            <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
-                              {caption}
-                            </p>
+                        {isHero && (
+                          <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
+                            <div className="inline-block max-w-full rounded-2xl border border-white/15 bg-[#062133]/50 px-3 py-1.5 backdrop-blur-md">
+                              <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
+                                {caption}
+                              </p>
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </button>
                     );
                   })}
