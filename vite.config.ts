@@ -1,7 +1,69 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+function parentsHtmlPlugin(): Plugin {
+  return {
+    name: 'generate-parents-html',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const indexAsset = bundle['index.html']
+      if (!indexAsset || indexAsset.type !== 'asset') return
+
+      const parentsTitle = 'Οδηγίες για τους Γονείς — Γυμνάσιο Αρναίας · CERN & Άλπεις 2027'
+      const parentsDesc =
+        'Απαραίτητα έγγραφα για την εκπαιδευτική αποστολή (3–7 Απριλίου 2027): ΕΚΑΑ (gov.gr), 2 Υπεύθυνες Δηλώσεις γονέων, Διαβατήριο ή Νέα Ταυτότητα Κάρτα & Δήλωση GDPR.'
+      const parentsUrl = 'https://arnaiavisitcern.web.app/parents'
+
+      let html = String(indexAsset.source)
+      html = html
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${parentsTitle}</title>`)
+        .replace(
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+          `<meta name="description" content="${parentsDesc}" />`
+        )
+        .replace(
+          /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+          `<link rel="canonical" href="${parentsUrl}" />`
+        )
+        .replace(
+          /<link\s+rel="alternate"\s+hreflang="el"\s+href="[^"]*"\s*\/>/,
+          `<link rel="alternate" hreflang="el" href="${parentsUrl}" />`
+        )
+        .replace(
+          /<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/>/,
+          `<link rel="alternate" hreflang="en" href="${parentsUrl}" />`
+        )
+        .replace(
+          /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+          `<meta property="og:url" content="${parentsUrl}" />`
+        )
+        .replace(
+          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+          `<meta property="og:title" content="${parentsTitle}" />`
+        )
+        .replace(
+          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+          `<meta property="og:description" content="${parentsDesc}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+          `<meta name="twitter:title" content="${parentsTitle}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+          `<meta name="twitter:description" content="${parentsDesc}" />`
+        )
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'parents.html',
+        source: html,
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), parentsHtmlPlugin()],
 })
