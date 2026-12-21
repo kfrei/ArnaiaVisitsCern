@@ -1,19 +1,35 @@
 import { useEffect, useState } from 'react';
-import { BedDouble, Camera, Compass, CalendarDays, Menu, X } from 'lucide-react';
+import {
+  BedDouble,
+  Camera,
+  Compass,
+  CalendarDays,
+  FileCheck2,
+  Menu,
+  X,
+} from 'lucide-react';
 import { ClassicAtomIcon } from './icons';
 import { useLanguage } from '../context/LanguageContext';
 
-export function Navbar() {
+interface NavbarProps {
+  currentPath: string;
+  onNavigate: (to: string) => void;
+}
+
+export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   const { lang, setLang, isEn } = useLanguage();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const isParents = currentPath === '/parents';
+
   const navLinks = [
-    { href: '#cern', label: 'CERN', icon: ClassicAtomIcon },
-    { href: '#gallery', label: isEn ? 'Destinations' : 'Προορισμοί', icon: Camera },
-    { href: '#itinerary', label: isEn ? 'Itinerary' : 'Πρόγραμμα', icon: CalendarDays },
-    { href: '#hotels', label: isEn ? 'Stay' : 'Διαμονή', icon: BedDouble },
-    { href: '#map', label: isEn ? 'Route' : 'Διαδρομή', icon: Compass },
+    { href: '#cern', label: 'CERN', icon: ClassicAtomIcon, isPage: false },
+    { href: '#gallery', label: isEn ? 'Destinations' : 'Προορισμοί', icon: Camera, isPage: false },
+    { href: '#itinerary', label: isEn ? 'Itinerary' : 'Πρόγραμμα', icon: CalendarDays, isPage: false },
+    { href: '#hotels', label: isEn ? 'Stay' : 'Διαμονή', icon: BedDouble, isPage: false },
+    { href: '#map', label: isEn ? 'Route' : 'Διαδρομή', icon: Compass, isPage: false },
+    { href: '/parents', label: isEn ? 'Parents' : 'Γονείς', icon: FileCheck2, isPage: true },
   ];
 
   useEffect(() => {
@@ -25,6 +41,31 @@ export function Navbar() {
 
   // Dark liquid glass over the hero; light frosted liquid glass once scrolled
   const lightGlass = scrolled;
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string, isPage: boolean) => {
+    e.preventDefault();
+    setOpen(false);
+    if (isPage) {
+      onNavigate(href);
+      return;
+    }
+    if (isParents) {
+      onNavigate(`/${href}`);
+    } else {
+      const target = document.querySelector(href);
+      target?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setOpen(false);
+    if (isParents) {
+      onNavigate('/');
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const langToggle = (
     <div
@@ -90,7 +131,7 @@ export function Navbar() {
             }`}
           />
 
-          <a href="#top" className="relative flex items-center gap-2.5">
+          <a href="/" onClick={handleLogoClick} className="relative flex items-center gap-2.5">
             <img
               src="/images/mission-logo.png"
               alt={isEn ? 'Arnaia High School CERN 2027 Logo' : 'Λογότυπο Αποστολής CERN 2027'}
@@ -122,19 +163,27 @@ export function Navbar() {
               aria-label={isEn ? 'Main navigation' : 'Κύρια πλοήγηση'}
               className="flex items-center gap-0.5"
             >
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                    lightGlass
-                      ? 'text-slate-700 hover:bg-[#062133]/[0.08] hover:text-[#062133]'
-                      : 'text-white/90 hover:bg-white/15 hover:text-white'
-                  }`}
-                >
-                  {link.label}
-                </a>
-              ))}
+              {navLinks.map((link) => {
+                const active = link.isPage && isParents;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.isPage ? link.href : `/${link.href}`}
+                    onClick={(e) => handleLinkClick(e, link.href, link.isPage)}
+                    className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+                      active
+                        ? lightGlass
+                          ? 'bg-[#062133] text-white'
+                          : 'bg-white/20 text-white'
+                        : lightGlass
+                          ? 'text-slate-700 hover:bg-[#062133]/[0.08] hover:text-[#062133]'
+                          : 'text-white/90 hover:bg-white/15 hover:text-white'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
             </nav>
             {langToggle}
           </div>
@@ -174,25 +223,32 @@ export function Navbar() {
               }`}
             />
             <div className="relative flex flex-col">
-              {navLinks.map(({ href, label, icon: Icon }) => (
-                <a
-                  key={href}
-                  href={href}
-                  onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.98] ${
-                    lightGlass
-                      ? 'text-[#062133] hover:bg-[#062133]/[0.07]'
-                      : 'text-white/95 hover:bg-white/12'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 stroke-[1.5] ${
-                      lightGlass ? 'text-slate-600' : 'text-cyan-200/90'
+              {navLinks.map(({ href, label, icon: Icon, isPage }) => {
+                const active = isPage && isParents;
+                return (
+                  <a
+                    key={href}
+                    href={isPage ? href : `/${href}`}
+                    onClick={(e) => handleLinkClick(e, href, isPage)}
+                    className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.98] ${
+                      active
+                        ? lightGlass
+                          ? 'bg-[#062133]/10 text-[#062133]'
+                          : 'bg-white/15 text-white'
+                        : lightGlass
+                          ? 'text-[#062133] hover:bg-[#062133]/[0.07]'
+                          : 'text-white/95 hover:bg-white/12'
                     }`}
-                  />
-                  {label}
-                </a>
-              ))}
+                  >
+                    <Icon
+                      className={`h-4 w-4 shrink-0 stroke-[1.5] ${
+                        lightGlass ? 'text-slate-600' : 'text-cyan-200/90'
+                      }`}
+                    />
+                    {label}
+                  </a>
+                );
+              })}
             </div>
           </nav>
         )}
