@@ -8,6 +8,7 @@ import {
   Circle,
   Copy,
   CreditCard,
+  Download,
   ExternalLink,
   FileCheck2,
   Globe,
@@ -753,6 +754,27 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
                     .
                   </>
                 )}
+              </div>
+
+              {/* Download GDPR Form PDF */}
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <a
+                  href="/docs/dilosi-gdpr-icore.pdf"
+                  download="Dilosi_Sygkatathesis_GDPR_ICORE.pdf"
+                  className="inline-flex items-center gap-2 rounded-full bg-cyan-400 px-5 py-2.5 text-xs font-extrabold text-[#062133] shadow-sm transition hover:bg-cyan-300 sm:text-sm"
+                >
+                  <Download className="h-4 w-4 stroke-[2.2]" />
+                  {isEn ? 'Download GDPR Form (PDF)' : 'Λήψη Εντύπου GDPR (PDF)'}
+                </a>
+                <a
+                  href="/docs/dilosi-gdpr-icore.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/20 sm:text-sm"
+                >
+                  {isEn ? 'Open / Print' : 'Προβολή / Εκτύπωση'}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
               </div>
 
               {/* ICORE TRAVEL Contact Bar */}
