@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  Building2,
   Check,
   CheckCircle2,
   Circle,
@@ -14,6 +15,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  Send,
   ShieldCheck,
 } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
@@ -35,6 +37,8 @@ const CONSENT_TEMPLATE_EN =
 export function ParentsPage({ onBackHome }: ParentsPageProps) {
   const { isEn } = useLanguage();
   const [copied, setCopied] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const SCHOOL_EMAIL = 'mail@gym-arnaias.chal.sch.gr';
   const [checked, setChecked] = useState<Record<string, boolean>>(() => {
     try {
       const raw = window.localStorage.getItem(CHECKLIST_KEY);
@@ -82,6 +86,16 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      // Fallback ignored
+    }
+  };
+
+  const copySchoolEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SCHOOL_EMAIL);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2400);
     } catch {
       // Fallback ignored
     }
@@ -190,6 +204,74 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
               })}
             </div>
           </div>
+
+          {/* Important Submission & Verification Zone */}
+          <div className="mt-4 rounded-3xl border border-cyan-300/25 bg-gradient-to-br from-cyan-400/[0.12] via-white/[0.06] to-white/[0.03] p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.22)] backdrop-blur-xl sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold tracking-wider text-cyan-200">
+                {isEn
+                  ? 'IMPORTANT · HOW TO SUBMIT & VERIFY DOCUMENTS'
+                  : caps('Σημαντικό · Πώς παραδίδονται & επιβεβαιώνονται τα έγγραφα')}
+              </p>
+              <span className="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-bold text-white/90 ring-1 ring-white/15">
+                {isEn ? 'School verification required' : 'Επιβεβαίωση από το σχολείο'}
+              </span>
+            </div>
+
+            <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+              {/* Digital documents */}
+              <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
+                <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-cyan-300">
+                  <Send className="h-4 w-4 shrink-0" />
+                  {isEn ? 'DIGITAL DOCUMENTS (PDF / GOV.GR)' : caps('Ψηφιακά έγγραφα (PDF / gov.gr)')}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  {isEn
+                    ? 'For any digital document (e.g. gov.gr Solemn Declarations, temporary EHIC certificate PDF, or scanned GDPR form), please email it directly to the school:'
+                    : 'Όσα έγγραφα εκδίδονται ψηφιακά (π.χ. Υπεύθυνες Δηλώσεις από gov.gr, ψηφιακό προσωρινό πιστοποιητικό ΕΚΑΑ κ.λπ.), παρακαλούμε να αποστέλλονται από τους γονείς στο email του σχολείου:'}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <a
+                    href={`mailto:${SCHOOL_EMAIL}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-cyan-400/20 px-3.5 py-1.5 text-xs font-extrabold text-cyan-200 ring-1 ring-cyan-300/35 transition hover:bg-cyan-400/30"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    {SCHOOL_EMAIL}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copySchoolEmail}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/20"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="h-3 w-3 text-cyan-300" />
+                        {isEn ? 'Copied' : 'Αντιγράφηκε'}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        {isEn ? 'Copy email' : 'Αντιγραφή'}
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Physical documents */}
+              <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
+                <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-amber-300">
+                  <Building2 className="h-4 w-4 shrink-0" />
+                  {isEn ? 'PHYSICAL / PRINTED DOCUMENTS' : caps('Φυσικά / Έντυπα έγγραφα')}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  {isEn
+                    ? 'For physical documents (e.g. KEP-authenticated Solemn Declarations, plastic EHIC card, Passport / New ID Card, or signed paper GDPR form), please have your child bring them to school once issued so we can verify everything is ready on time.'
+                    : 'Όσα έγγραφα είναι φυσικά (π.χ. Υπεύθυνη Δήλωση από ΚΕΠ, πλαστική κάρτα ΕΚΑΑ, Διαβατήριο ή Νέα Ταυτότητα, υπογεγραμμένο έντυπο GDPR), να τα φέρουν οι μαθητές και οι μαθήτριες στο σχολείο μετά την έκδοσή τους, ώστε να βεβαιωθούμε ότι έχουν εκδοθεί έγκαιρα.'}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -212,13 +294,13 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
             </Reveal>
 
             <Reveal className="lg:col-span-7" delay={80}>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece0] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#4a3f32]">
                   <CreditCard className="h-3.5 w-3.5 stroke-[1.6]" />
                   {isEn ? '01 · HEALTH INSURANCE' : '01 · ΑΣΦΑΛΙΣΗ ΥΓΕΙΑΣ'}
                 </span>
-                <span className="text-xs font-semibold text-slate-500">
-                  {isEn ? 'Official Gov.gr · ~5 min' : 'gov.gr · σε λίγα λεπτά'}
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-900">
+                  {isEn ? 'Physical card + Digital PDF' : 'Φυσική κάρτα + Ψηφιακό PDF'}
                 </span>
               </div>
 
@@ -230,8 +312,8 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
 
               <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
                 {isEn
-                  ? 'Under Greek legislation for school trips abroad (Article 25, par. 9, Gov. Gazette B’ 5237/19-08-2026), every student must hold a valid European Health Insurance Card (EHIC). The process is completed online via gov.gr in just a few minutes.'
-                  : 'Σύμφωνα με το ΦΕΚ που αφορά τις σχολικές εκδρομές στο εξωτερικό (Άρθρο 25, παρ. 9, ΦΕΚ Β’ 5237/19-08-2026), όλοι οι μαθητές και οι μαθήτριες πρέπει να διαθέτουν Ευρωπαϊκή Κάρτα Ασφάλισης Ασθενείας (ΕΚΑΑ). Η διαδικασία γίνεται ηλεκτρονικά μέσω gov.gr και ολοκληρώνεται σε λίγα λεπτά.'}
+                  ? 'Under Greek legislation for school trips abroad (Article 25, par. 9, Gov. Gazette B’ 5237/19-08-2026), every student must hold a valid European Health Insurance Card (EHIC). The application is submitted online via gov.gr (free of charge): a digital Temporary Replacement Certificate (PDF) is issued immediately, while the physical plastic card arrives by post in ~5–10 business days.'
+                  : 'Σύμφωνα με το ΦΕΚ που αφορά τις σχολικές εκδρομές στο εξωτερικό (Άρθρο 25, παρ. 9, ΦΕΚ Β’ 5237/19-08-2026), όλοι οι μαθητές και οι μαθήτριες πρέπει να διαθέτουν Ευρωπαϊκή Κάρτα Ασφάλισης Ασθενείας (ΕΚΑΑ). Η αίτηση γίνεται δωρεάν ηλεκτρονικά μέσω gov.gr: εκδίδεται άμεσα ψηφιακό Πιστοποιητικό Προσωρινής Αντικατάστασης (PDF), ενώ η φυσική πλαστική κάρτα αποστέλλεται ταχυδρομικά στη διεύθυνσή σας (5–10 εργάσιμες ημέρες).'}
               </p>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -286,6 +368,27 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
                 </div>
               </div>
 
+              <div className="mt-4 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-xs leading-relaxed text-[#062133] sm:text-sm">
+                <strong>{isEn ? 'Delivery to school: ' : 'Επιβεβαίωση στο σχολείο: '}</strong>
+                {isEn ? (
+                  <>
+                    Send the digital temporary certificate PDF to{' '}
+                    <a href={`mailto:${SCHOOL_EMAIL}`} className="font-bold underline">
+                      {SCHOOL_EMAIL}
+                    </a>{' '}
+                    and have your child bring the plastic EHIC card to school once it arrives by post.
+                  </>
+                ) : (
+                  <>
+                    Στείλτε το ψηφιακό Πιστοποιητικό (PDF) στο{' '}
+                    <a href={`mailto:${SCHOOL_EMAIL}`} className="font-bold underline">
+                      {SCHOOL_EMAIL}
+                    </a>{' '}
+                    και, μόλις παραλάβετε την πλαστική κάρτα ταχυδρομικά, να τη φέρει το παιδί στο σχολείο για επιβεβαίωση.
+                  </>
+                )}
+              </div>
+
               <div className="mt-6">
                 <a
                   href="https://www.gov.gr/ipiresies/ergasia-kai-asphalise/asphalise/europaike-karta-asphalises-astheneias"
@@ -322,13 +425,13 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
             </Reveal>
 
             <Reveal className="lg:order-1 lg:col-span-7" delay={80}>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece0] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#4a3f32]">
                   <FileCheck2 className="h-3.5 w-3.5 stroke-[1.6]" />
                   {isEn ? '02 · PARENTAL CONSENT' : '02 · ΣΥΓΚΑΤΑΘΕΣΗ ΓΟΝΕΩΝ'}
                 </span>
-                <span className="text-xs font-semibold text-slate-500">
-                  {isEn ? '2 separate declarations' : '2 ξεχωριστές δηλώσεις'}
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-900">
+                  {isEn ? 'Digital (gov.gr) or Physical (KEP)' : 'Ψηφιακό (gov.gr) ή Φυσικό (ΚΕΠ)'}
                 </span>
               </div>
 
@@ -402,6 +505,27 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
                 </ul>
               </div>
 
+              <div className="mt-4 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-xs leading-relaxed text-[#062133] sm:text-sm">
+                <strong>{isEn ? 'Delivery to school: ' : 'Επιβεβαίωση στο σχολείο: '}</strong>
+                {isEn ? (
+                  <>
+                    If issued digitally via <strong>gov.gr</strong>, email both PDFs to{' '}
+                    <a href={`mailto:${SCHOOL_EMAIL}`} className="font-bold underline">
+                      {SCHOOL_EMAIL}
+                    </a>
+                    . If issued in person at a <strong>KEP</strong>, please have your child bring the original documents to school.
+                  </>
+                ) : (
+                  <>
+                    Αν εκδοθούν ψηφιακά από το <strong>gov.gr</strong>, αποστείλετε και τα 2 PDF στο{' '}
+                    <a href={`mailto:${SCHOOL_EMAIL}`} className="font-bold underline">
+                      {SCHOOL_EMAIL}
+                    </a>
+                    . Αν εκδοθούν από <strong>ΚΕΠ</strong>, να τα φέρει το παιδί στο σχολείο μετά την έκδοσή τους.
+                  </>
+                )}
+              </div>
+
               <div className="mt-6">
                 <a
                   href="https://www.gov.gr/ipiresies/polites-kai-kathemerinoteta/psephiaka-eggrapha-gov-gr/ekdose-upeuthunes-deloses"
@@ -438,10 +562,13 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
             </Reveal>
 
             <Reveal className="lg:col-span-7" delay={80}>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece0] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#4a3f32]">
                   <IdCard className="h-3.5 w-3.5 stroke-[1.6]" />
                   {isEn ? '03 · TRAVEL DOCUMENTS' : '03 · ΤΑΞΙΔΙΩΤΙΚΑ ΕΓΓΡΑΦΑ'}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900">
+                  {isEn ? 'Physical document' : 'Φυσικό έγγραφο'}
                 </span>
                 <span className="text-xs font-semibold text-rose-700">
                   {isEn ? 'EU Reg. 2019/1157' : 'Καν. (ΕΕ) 2019/1157'}
@@ -506,6 +633,13 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
                     : 'Όσοι επιβάτες δεν διαθέτουν έγκυρη ελληνική αστυνομική ταυτότητα ή έγκυρο ελληνικό διαβατήριο και ταξιδεύουν με άδεια διαμονής στην Ελλάδα, ταυτότητα αλλοδαπής χώρας ή διαβατήριο αλλοδαπής χώρας, οφείλουν να επικοινωνήσουν εγκαίρως με τις αρμόδιες ελληνικές και προξενικές αρχές για να επιβεβαιώσουν τις προϋποθέσεις εξόδου, διέλευσης και εισόδου (Ιταλία, Γαλλία, Ελβετία). Η διαδικασία αποτελεί προσωπική ευθύνη κάθε επιβάτη πριν την αναχώρηση.'}
                 </p>
               </div>
+
+              <div className="mt-4 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-xs leading-relaxed text-[#062133] sm:text-sm">
+                <strong>{isEn ? 'Verification at school: ' : 'Επιβεβαίωση στο σχολείο: '}</strong>
+                {isEn
+                  ? 'Once issued (or if already valid), please have your child bring the physical Passport or New Card-Format ID to school so we can confirm validity prior to ticketing.'
+                  : 'Μετά την έκδοση (ή εφόσον υπάρχει ήδη σε ισχύ), να φέρει το παιδί το Διαβατήριο ή τη Νέα Ταυτότητα στο σχολείο ώστε να επιβεβαιωθεί έγκαιρα η εγκυρότητά τους.'}
+              </div>
             </Reveal>
           </div>
         </div>
@@ -531,10 +665,13 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
             </Reveal>
 
             <Reveal className="lg:order-1 lg:col-span-7" delay={80}>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-400/15 px-3 py-1 text-[11px] font-extrabold tracking-wider text-cyan-300 ring-1 ring-cyan-400/30">
                   <ShieldCheck className="h-3.5 w-3.5 stroke-[1.6]" />
                   {isEn ? '04 · DATA PRIVACY (GDPR)' : '04 · ΠΡΟΣΩΠΙΚΑ ΔΕΔΟΜΕΝΑ (GDPR)'}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/90 ring-1 ring-white/15">
+                  {isEn ? 'Printed form or Scanned PDF' : 'Έντυπο (Φυσικό) ή PDF'}
                 </span>
                 <span className="text-xs font-semibold text-slate-400">
                   {isEn ? 'EU Reg. 679/2016' : 'Καν. (ΕΕ) 679/2016'}
@@ -570,6 +707,29 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
                     ? 'Note: The form includes a separate optional checkbox (Accept / Decline) solely for promotional news and offers from ICORE TRAVEL.'
                     : 'Σημείωση: Το έντυπο περιλαμβάνει ξεχωριστή προαιρετική επιλογή (Αποδέχομαι / Δεν δέχομαι) αποκλειστικά για ενημερώσεις νέων και προσφορών της ICORE TRAVEL.'}
                 </p>
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-cyan-300/25 bg-cyan-400/[0.08] px-4 py-3 text-xs leading-relaxed text-cyan-100 sm:text-sm">
+                <strong className="text-white">
+                  {isEn ? 'Delivery to school: ' : 'Παράδοση στο σχολείο: '}
+                </strong>
+                {isEn ? (
+                  <>
+                    Please have your child hand in the signed paper form at school, or send a scanned/digitally signed PDF to{' '}
+                    <a href={`mailto:${SCHOOL_EMAIL}`} className="font-bold text-cyan-300 underline">
+                      {SCHOOL_EMAIL}
+                    </a>
+                    .
+                  </>
+                ) : (
+                  <>
+                    Το υπογεγραμμένο έντυπο παραδίδεται από το παιδί στο σχολείο, ή εναλλακτικά αποστέλλεται σκαναρισμένο/ψηφιακά υπογεγραμμένο (PDF) στο{' '}
+                    <a href={`mailto:${SCHOOL_EMAIL}`} className="font-bold text-cyan-300 underline">
+                      {SCHOOL_EMAIL}
+                    </a>
+                    .
+                  </>
+                )}
               </div>
 
               {/* ICORE TRAVEL Contact Bar */}
