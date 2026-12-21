@@ -726,10 +726,13 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 border-t border-white/10 pt-3 text-xs text-slate-400">
+                <p className="mt-3 border-t border-white/10 pt-3 text-xs leading-relaxed text-amber-200/95">
+                  <strong className="text-amber-300">
+                    {isEn ? 'Important (Page 2): ' : 'Προσοχή (2η σελίδα): '}
+                  </strong>
                   {isEn
-                    ? 'Note: The form includes a separate optional checkbox (Accept / Decline) solely for promotional news and offers from ICORE TRAVEL.'
-                    : 'Σημείωση: Το έντυπο περιλαμβάνει ξεχωριστή προαιρετική επιλογή (Αποδέχομαι / Δεν δέχομαι) αποκλειστικά για ενημερώσεις νέων και προσφορών της ICORE TRAVEL.'}
+                    ? 'The form requires BOTH parent signatures on page 2 — the first after the parent & student names, and the second after ticking either «Accept» or «Decline» for promotional news and offers from ICORE TRAVEL.'
+                    : 'Στη 2η σελίδα του PDF χρειάζονται ΚΑΙ ΟΙ ΔΥΟ (2) υπογραφές του γονέα — η πρώτη κάτω από τα ονοματεπώνυμα γονέα & μαθητή/μαθήτριας, και η δεύτερη αφού σημειώσετε «Αποδέχομαι» ή «Δεν δέχομαι» για ενημερώσεις προσφορών της ICORE TRAVEL.'}
                 </p>
               </div>
 
