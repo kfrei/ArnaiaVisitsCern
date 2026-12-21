@@ -49,7 +49,7 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
   });
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   }, []);
 
   const toggleCheck = (id: string) => {
@@ -80,24 +80,47 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
 
   const doneCount = checklistItems.filter((item) => checked[item.id]).length;
 
-  const copyConsentText = async () => {
-    const text = isEn ? CONSENT_TEMPLATE_EN : CONSENT_TEMPLATE_EL;
+  const copyTextSafely = async (text: string): Promise<boolean> => {
     try {
-      await navigator.clipboard.writeText(text);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fall through to legacy textarea fallback (iOS Safari / Viber / Messenger WebViews)
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const copyConsentText = async () => {
+    const ok = await copyTextSafely(isEn ? CONSENT_TEMPLATE_EN : CONSENT_TEMPLATE_EL);
+    if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
-    } catch {
-      // Fallback ignored
     }
   };
 
   const copySchoolEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(SCHOOL_EMAIL);
+    const ok = await copyTextSafely(SCHOOL_EMAIL);
+    if (ok) {
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2400);
-    } catch {
-      // Fallback ignored
     }
   };
 
@@ -233,7 +256,7 @@ export function ParentsPage({ onBackHome }: ParentsPageProps) {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <a
                     href={`mailto:${SCHOOL_EMAIL}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-cyan-400/20 px-3.5 py-1.5 text-xs font-extrabold text-cyan-200 ring-1 ring-cyan-300/35 transition hover:bg-cyan-400/30"
+                    className="inline-flex max-w-full items-center gap-1.5 break-all rounded-full bg-cyan-400/20 px-3.5 py-1.5 text-xs font-extrabold text-cyan-200 ring-1 ring-cyan-300/35 transition hover:bg-cyan-400/30"
                   >
                     <Mail className="h-3.5 w-3.5" />
                     {SCHOOL_EMAIL}
