@@ -14,6 +14,9 @@ function parentsHtmlPlugin(): Plugin {
       const parentsDesc =
         'Απαραίτητα έγγραφα για την εκπαιδευτική αποστολή (3–7 Απριλίου 2027): ΕΚΑΑ (gov.gr), 2 Υπεύθυνες Δηλώσεις γονέων, Διαβατήριο ή Νέα Ταυτότητα Κάρτα & Δήλωση GDPR.'
       const parentsUrl = 'https://arnaiavisitcern.web.app/parents'
+      const parentsImage = 'https://arnaiavisitcern.web.app/images/og-parents.jpg'
+      const parentsImageAlt =
+        'Οδηγίες για τους Γονείς — Εκπαιδευτική Αποστολή Γυμνάσιο Αρναίας · CERN · Γενεύη 2027'
 
       let html = String(indexAsset.source)
       html = html
@@ -47,12 +50,28 @@ function parentsHtmlPlugin(): Plugin {
           `<meta property="og:description" content="${parentsDesc}" />`
         )
         .replace(
+          /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+          `<meta property="og:image" content="${parentsImage}" />`
+        )
+        .replace(
+          /<meta\s+property="og:image:secure_url"\s+content="[^"]*"\s*\/>/,
+          `<meta property="og:image:secure_url" content="${parentsImage}" />`
+        )
+        .replace(
+          /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/,
+          `<meta property="og:image:alt" content="${parentsImageAlt}" />`
+        )
+        .replace(
           /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
           `<meta name="twitter:title" content="${parentsTitle}" />`
         )
         .replace(
           /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
           `<meta name="twitter:description" content="${parentsDesc}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+          `<meta name="twitter:image" content="${parentsImage}" />`
         )
 
       this.emitFile({
