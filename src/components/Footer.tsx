@@ -21,6 +21,14 @@ export function Footer() {
                 : 'Εκπαιδευτική Επίσκεψη Γυμνασίου Αρναίας'}
             </p>
             <p className="text-sm text-slate-500 sm:text-base">
+              {isEn ? 'Development / Curation:' : 'Ανάπτυξη / Επιμέλεια:'}{' '}
+              <span className="font-semibold text-[#0b2545]">
+                {isEn
+                  ? 'Konstantinos Freiderikos, Physicist'
+                  : 'Φρειδερίκος Κωνσταντίνος, Φυσικός'}
+              </span>
+            </p>
+            <p className="text-sm text-slate-500 sm:text-base">
               {isEn ? 'Proud Sponsor:' : 'Υπερήφανος Χορηγός:'}{' '}
               <a
                 href="https://www.fluor.com/"
